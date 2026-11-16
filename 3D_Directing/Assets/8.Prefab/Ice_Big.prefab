@@ -486,7 +486,6 @@ GameObject:
   m_Component:
   - component: {fileID: 714040979082477356}
   - component: {fileID: 3218384760522492330}
-  - component: {fileID: 2206131398990785841}
   m_Layer: 7
   m_Name: Monster41
   m_TagString: Untagged
@@ -626,28 +625,6 @@ SkinnedMeshRenderer:
     m_Center: {x: -0.00000059604645, y: 0.2897344, z: -0.0128223}
     m_Extent: {x: 1.1093308, y: 0.86781955, z: 0.43235376}
   m_DirtyAABB: 0
---- !u!95 &2206131398990785841
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1526443689157267138}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 322c5ab072d5bcc4a94149236062fd1d, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1531860967331882154
 GameObject:
   m_ObjectHideFlags: 0
@@ -849,6 +826,8 @@ GameObject:
   - component: {fileID: 1163637513385133472}
   - component: {fileID: 6457540680844743881}
   - component: {fileID: 357206348911167155}
+  - component: {fileID: 3708370581997417301}
+  - component: {fileID: -4587582272879286266}
   m_Layer: 7
   m_Name: Ice_Big
   m_TagString: Untagged
@@ -866,7 +845,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.7, y: 0.7, z: 0.7}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 714040979082477356}
@@ -885,7 +864,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ddc52dcb3dacee04f9f1a3b18f670616, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  hp: 30
+  data: {fileID: 11400000, guid: 919c9ca7e3b454445be85dec23093542, type: 2}
   flashInterval: 3
   perfectWindow: 0.3
   bodyRenderer: {fileID: 3218384760522492330}
@@ -913,6 +892,50 @@ CapsuleCollider:
   m_Height: 1.66
   m_Direction: 1
   m_Center: {x: 0, y: 0.64, z: 0}
+--- !u!95 &3708370581997417301
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2389176008599404069}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 322c5ab072d5bcc4a94149236062fd1d, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!195 &-4587582272879286266
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2389176008599404069}
+  m_Enabled: 1
+  m_AgentTypeID: 0
+  m_Radius: 0.39
+  m_Speed: 3.5
+  m_Acceleration: 10
+  avoidancePriority: 50
+  m_AngularSpeed: 120
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 1.51
+  m_BaseOffset: 0
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 4
 --- !u!1 &2495084855646299621
 GameObject:
   m_ObjectHideFlags: 0

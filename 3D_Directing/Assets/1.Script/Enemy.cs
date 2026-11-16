@@ -1,9 +1,34 @@
 using System;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class Enemy : MonoBehaviour
 {
-    [SerializeField] private float hp = 30f;
+    [SerializeField] private EnemyData data;   // 수치 (hp, 속도, 공격 쿨타임, 슈퍼아머 구간)
+
+    private float hp;   // 현재 HP (Start에서 data.MaxHp로 채움)
+
+    // 공용 Animator 파라미터 (전부 Trigger)
+    private static readonly int IdleHash = Animator.StringToHash("Idle");
+    private static readonly int WalkHash = Animator.StringToHash("Walk");
+    private static readonly int AttackHash = Animator.StringToHash("Attack");
+    private static readonly int HitHash = Animator.StringToHash("Hit");
+    private static readonly int DieHash = Animator.StringToHash("Die");
+
+    private enum EnemyState { Idle, Walk, Attack, Hit, Dead }
+    private EnemyState state;
+
+    private Animator animator;
+    private NavMeshAgent agent;        // 추적 이동 + 적끼리 회피 (회전은 코드가 맡음)
+    private Transform target;          // 플레이어
+    private float nextAttackTime;      // 다음 공격 가능 시각
+    private float attackProgress;      // Attack 애니 진행도 (EnemyAttackState가 매 프레임 넣어 줌)
+    private bool isDestroying;         // Die 끝 Destroy 한 번만
+
+    // 슈퍼아머: Attack 중 armorStart ~ armorEnd 구간은 데미지만 받고 경직(Hit) 없음
+    public bool IsSuperArmor => state == EnemyState.Attack
+                                && attackProgress >= data.ArmorStart
+                                && attackProgress <= data.ArmorEnd;
 
     // 죽을 때 한 번 (FieldManager가 alive에서 빼는 데 사용)
     public event Action<Enemy> Died;
@@ -51,6 +76,26 @@ public class Enemy : MonoBehaviour
         originalColor = bodyRenderer.material.color;
         nextFlashTime = Time.time + flashInterval;
         bodyCollider = GetComponentInChildren<Collider>();
+
+        hp = data.MaxHp;
+        animator = GetComponentInChildren<Animator>();
+        target = GameManager.Instance.Miku.transform;
+
+        agent = GetComponent<NavMeshAgent>();
+        agent.speed = data.MoveSpeed;
+        agent.updateRotation = false;
+        // 스폰 위치가 NavMesh에서 살짝 벗어나 있으면 가장 가까운 NavMesh 위로 (안 하면 SetDestination 에러)
+        if (!agent.isOnNavMesh)
+        {
+            bool ok = PlaceOnNavMesh();
+            DashLog.Log($"EnemyNavPlace {name} ok={ok} pos={transform.position}");
+        }
+
+        // 생성되자마자 플레이어 쪽으로 몸을 돌리고 Walk
+        LookAtTarget();
+        SetAnim(WalkHash);
+        state = EnemyState.Walk;
+        nextAttackTime = Time.time;   // 첫 공격은 사거리에 들어오자마자 (쿨타임은 공격 사이에만)
     }
 
     private void Update()
@@ -59,11 +104,13 @@ public class Enemy : MonoBehaviour
         if (IsFrozen)
         {
             nextFlashTime += Time.deltaTime;   // 얼어 있는 동안 깜빡임 타이머 정지 (풀린 뒤 몰아서 깜빡이는 것 방지)
+            StopAgent();                       // 안 멈추면 Agent가 남은 경로를 따라 계속 이동 (풀리면 TickBehaviour가 다시 출발)
             return;                            // 넉백·띄우기·퍼펙트 창 정지
         }
 
         TickLaunch();
         TickKnockback();
+        SyncAgentDisplacement();
 
         if (Time.time >= nextFlashTime)
         {
@@ -73,6 +120,8 @@ public class Enemy : MonoBehaviour
 
         // 창이 열린 동안만 반짝임 색
         bodyRenderer.material.color = IsPerfectWindowOpen ? flashColor : originalColor;
+
+        TickBehaviour();
     }
 
     private void Flash()
@@ -189,18 +238,188 @@ public class Enemy : MonoBehaviour
     }
     #endregion
 
+    #region Behaviour
+    // Walk/Idle: 플레이어 쪽으로 돌고, 사거리 밖이면 Walk로 이동 / 안이면 쿨타임 대기(Idle) 후 Attack
+    private void TickBehaviour()
+    {
+        if (isDead || (state != EnemyState.Walk && state != EnemyState.Idle)) return;
+
+        // 사거리 안: 쿨타임이 돌았으면 바로 공격, 아니면 Idle로 대기 (플레이어 몸 안으로 파고들지 않게)
+        // 멈추는 거리(AttackRange)와 다시 쫓는 거리(ChaseRange)를 나눔 -> 경계에서 Wait/Chase가 매 프레임 바뀌는 것 방지
+        float distance = FlatDistanceToTarget();
+        float range = state == EnemyState.Idle ? data.ChaseRange : data.AttackRange;
+        if (distance <= range)
+        {
+            StopAgent();
+            LookAtTarget();
+
+            if (Time.time >= nextAttackTime)
+            {
+                SetAnim(AttackHash);
+                state = EnemyState.Attack;
+                nextAttackTime = Time.time + data.AttackCooldown;
+                DashLog.Log($"EnemyAttack {name} distance={distance:F2}");
+            }
+            else if (state == EnemyState.Walk)
+            {
+                SetAnim(IdleHash);
+                state = EnemyState.Idle;
+                DashLog.Log($"EnemyWait {name} distance={distance:F2} remain={nextAttackTime - Time.time:F2}");
+            }
+            return;
+        }
+
+        // 사거리 밖: 대기 중이었으면 다시 Walk
+        if (state == EnemyState.Idle)
+        {
+            SetAnim(WalkHash);
+            state = EnemyState.Walk;
+            DashLog.Log($"EnemyChase {name} distance={distance:F2}");
+        }
+
+        // 플레이어 쪽으로 NavMesh 추적 (띄우기·넉백 중엔 코드가 transform을 움직이므로 생략)
+        if (!IsDisplaced && agent.isOnNavMesh)
+        {
+            agent.isStopped = false;
+            agent.SetDestination(target.position);
+        }
+
+        // 진행 방향을 봄 (장애물을 돌아갈 때 뒷걸음질처럼 안 보이게). 거의 안 움직이면 플레이어 쪽
+        Vector3 vel = agent.velocity;
+        vel.y = 0f;
+        if (vel.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(vel);
+        else LookAtTarget();
+    }
+
+    #region NavMesh
+    // 띄우기·넉백 중: transform은 코드가 움직임 (Agent가 켜져 있으면 NavMesh 위로 되돌려 버림)
+    private bool IsDisplaced => isLaunched || isKnockback;
+
+    // 멈춤: 경로 지우고 속도 0 (안 지우면 관성으로 미끄러짐)
+    private void StopAgent()
+    {
+        if (!agent.enabled || !agent.isOnNavMesh) return;
+        agent.isStopped = true;
+        agent.ResetPath();
+        agent.velocity = Vector3.zero;
+    }
+
+    // 띄우기·넉백 시작 -> Agent 위치 갱신 끔 / 끝 -> 현재 위치로 Warp 후 다시 켬
+    private void SyncAgentDisplacement()
+    {
+        if (!agent.enabled) return;
+
+        if (IsDisplaced)
+        {
+            agent.updatePosition = false;
+            return;
+        }
+
+        if (!agent.updatePosition)
+        {
+            bool ok = PlaceOnNavMesh();   // 넉백으로 NavMesh 밖에 떨어졌을 수도 있어서 가장 가까운 점으로
+            agent.updatePosition = true;
+            DashLog.Log($"EnemyNavResume {name} ok={ok} pos={transform.position}");
+        }
+    }
+
+    // 현재 위치에서 가장 가까운 NavMesh 점으로 Warp
+    private bool PlaceOnNavMesh()
+    {
+        if (!NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 2f, NavMesh.AllAreas)) return false;
+        return agent.Warp(hit.position);
+    }
+    #endregion
+
+    // 트리거 하나만 남기고 나머지는 지움
+    // (전환에 안 쓰이고 남은 트리거가 나중에 엉뚱한 상태에서 발동하는 것 방지. 예: Idle 트리거가 남은 채 Hit -> Walk 복귀 후 바로 Idle로 빠짐)
+    private void SetAnim(int hash)
+    {
+        animator.ResetTrigger(IdleHash);
+        animator.ResetTrigger(WalkHash);
+        animator.ResetTrigger(AttackHash);
+        animator.ResetTrigger(HitHash);
+        animator.ResetTrigger(DieHash);
+        animator.SetTrigger(hash);
+    }
+
+    // y를 뺀 플레이어까지 거리
+    private float FlatDistanceToTarget()
+    {
+        Vector3 diff = target.position - transform.position;
+        diff.y = 0f;
+        return diff.magnitude;
+    }
+
+    // y 평면에서 플레이어 쪽으로 회전
+    private void LookAtTarget()
+    {
+        Vector3 dir = target.position - transform.position;
+        dir.y = 0f;
+        if (dir.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(dir);
+    }
+
+    // ---- EnemyAttackState ----
+    public void OnAttackEnter() => attackProgress = 0f;
+
+    public void SetAttackProgress(float t) => attackProgress = t;
+
+    public void OnAttackExit()
+    {
+        // Attack -> Hit 블렌드가 끝날 때 Exit가 늦게 불림 -> 이미 Hit면 덮어쓰지 않음
+        if (state != EnemyState.Attack) return;
+        state = EnemyState.Walk;
+        DashLog.Log($"EnemyAttackEnd {name}");
+    }
+
+    // ---- EnemyHitState ----
+    public void OnHitEnd()
+    {
+        if (state != EnemyState.Hit) return;
+        state = EnemyState.Walk;
+        DashLog.Log($"EnemyHitEnd {name}");
+    }
+
+    // ---- EnemyDieState ----
+    public void OnDieEnd()
+    {
+        if (isDestroying) return;
+        isDestroying = true;
+        DashLog.Log($"EnemyDestroy {name}");
+        Destroy(gameObject);
+    }
+    #endregion
+
     // 데미지 받기
     public void TakeDamage(float damage)
     {
-        hp -= damage;
-        // Debug.Log($"{name} 피격 / 데미지 {damage} / 남은 HP {hp}");
+        // 죽은 뒤(Die 애니 중) 장판·마법에 또 맞는 것 무시
+        if (isDead) return;
 
-        // hp가 0 이하가 되면 파괴
-        if (hp <= 0 && !isDead)
+        hp -= damage;
+
+        // hp가 0 이하 -> Die 애니, Destroy는 애니 끝(OnDieEnd)
+        if (hp <= 0)
         {
             isDead = true;
-            Died?.Invoke(this);
-            Destroy(gameObject);
+            state = EnemyState.Dead;
+            bodyCollider.enabled = false;   // 무기 판정·퍼펙트 회피·장판 대상에서 빠짐
+            agent.enabled = false;          // 시체는 다른 적의 회피 대상에서 빠짐
+            Died?.Invoke(this);             // FieldManager 카운트는 즉시
+            SetAnim(DieHash);
+            DashLog.Log($"EnemyDie {name}");
+            return;
+        }
+
+        bool armor = IsSuperArmor;
+        DashLog.Log($"EnemyHit {name} state={state} t={attackProgress:F3} armor={armor} hp={hp}");
+
+        // 선딜·후딜·Walk·Idle(대기) 중에만 경직. Hit 중에 또 맞으면 데미지만
+        if (!armor && (state == EnemyState.Idle || state == EnemyState.Walk || state == EnemyState.Attack))
+        {
+            StopAgent();
+            SetAnim(HitHash);
+            state = EnemyState.Hit;
         }
     }
 }
