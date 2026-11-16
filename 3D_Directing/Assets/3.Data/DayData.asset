@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: DayData
   m_EditorClassIdentifier: 
   wave1:
-  - prefab: {fileID: 51685991084634876, guid: 0e821cc3cc57c2847ad5e7bc64f24d93, type: 3}
+  - prefab: {fileID: 2696601131603374227, guid: 0e821cc3cc57c2847ad5e7bc64f24d93, type: 3}
     count: 3
   wave2:
-  - prefab: {fileID: 6062324039558726427, guid: 0d9833b058307ad43986360ce8343c3e, type: 3}
+  - prefab: {fileID: 1456767934933171962, guid: 0d9833b058307ad43986360ce8343c3e, type: 3}
     count: 3
