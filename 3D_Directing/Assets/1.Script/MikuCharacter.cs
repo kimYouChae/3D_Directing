@@ -14,7 +14,8 @@ public enum PlayerState
     Attacking,
     Dodging,
     Skill,
-    Cutscene 
+    Cutscene,
+    Hit
 }
 public enum AttackStep { First, Second, Third }
 
@@ -27,12 +28,55 @@ public class MikuCharacter : MonoBehaviour
     [SerializeField, Min(1f)] private float maxHp = 100f;
     public float CurrentHp { get; private set; }
 
-    private void Awake() => CurrentHp = maxHp;
+    [SerializeField, Min(0f)] private float hitInvulnerability = 1f;
+    private static readonly int HitStateId = Animator.StringToHash("Base Layer.Hit");
+    private float immuneUntil;
+    private bool blinkHidden;
+    private bool[] originalForceOff;
+
+    private void Awake()
+    {
+        CurrentHp = maxHp;
+        animator = GetComponent<Animator>();
+        afterImageRenderers = GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        originalForceOff = new bool[afterImageRenderers.Length];
+    }
+
+    private void SetBlinkHidden(bool hidden)
+    {
+        if (blinkHidden == hidden) return;
+        blinkHidden = hidden;
+        for (int i = 0; i < afterImageRenderers.Length; i++)
+        {
+            var part = afterImageRenderers[i];
+            if (!part) continue;
+            if (hidden) originalForceOff[i] = part.forceRenderingOff;
+            part.forceRenderingOff = hidden || originalForceOff[i];
+        }
+    }
+
+    private void OnDisable()
+    {
+        SetBlinkHidden(false);
+    }
 
     public void TakeDamage(float damage)
     {
-        if (damage <= 0f || CurrentHp <= 0f) return;
+        if (damage <= 0f || CurrentHp <= 0f || Time.time < immuneUntil) return;
         CurrentHp = Mathf.Max(0f, CurrentHp - damage);
+        immuneUntil = Time.time + hitInvulnerability;
+        SetBlinkHidden(false);
+        if (playerState != PlayerState.Cutscene)
+        {
+            if (isPerfectDodge) EndDodge();
+            currentSkill = null;
+            comboQueue = isWindowOpen = isPlayingAttack = isApproaching = jumpInput = false;
+            animator.ResetTrigger(AttackParameter);
+            animator.ResetTrigger("DashEnd");
+            animator.SetInteger(SkillIndexParameter, 0);
+            playerState = PlayerState.Hit;
+            animator.Play(HitStateId, 0, 0f);
+        }
         DashLog.Log($"MikuHit damage={damage} hp={CurrentHp}");
     }
 
@@ -168,7 +212,7 @@ public class MikuCharacter : MonoBehaviour
         playerState = PlayerState.Locomotion;
 
         animator = GetComponent<Animator>();    
-        afterImageRenderers = GetComponentsInChildren<SkinnedMeshRenderer>();
+
 
         hitFeedback = GetComponent<HitFeedback>();
 
@@ -183,7 +227,9 @@ public class MikuCharacter : MonoBehaviour
 
     private void Update()
     {
-        ReadInput();
+        float remaining = immuneUntil - Time.time;
+        SetBlinkHidden(remaining > 0f && Mathf.FloorToInt((hitInvulnerability - remaining) / .1f) % 2 == 1);
+        if (playerState != PlayerState.Hit) ReadInput();
 
         switch (playerState) 
         {
