@@ -22,6 +22,18 @@ public class MikuCharacter : MonoBehaviour
 {
     public PlayerState playerState;
 
+    [SerializeField, Min(1f)] private float maxHp = 100f;
+    public float CurrentHp { get; private set; }
+
+    private void Awake() => CurrentHp = maxHp;
+
+    public void TakeDamage(float damage)
+    {
+        if (damage <= 0f || CurrentHp <= 0f) return;
+        CurrentHp = Mathf.Max(0f, CurrentHp - damage);
+        DashLog.Log($"MikuHit damage={damage} hp={CurrentHp}");
+    }
+
     [Header("===Component===")]
     [SerializeField]
     private MikuMovement movement;
@@ -302,7 +314,9 @@ public class MikuCharacter : MonoBehaviour
             if (!hitEnemies.Add(enemy)) continue;
 
             //##TODO : 데미지 하드코딩 수정 필요 
-            enemy.TakeDamage(30);
+            Vector3 blade = p2 - p1;
+            float alongBlade = Mathf.Clamp01(Vector3.Dot(hit.bounds.center - p1, blade) / Mathf.Max(blade.sqrMagnitude, .000001f));
+            enemy.TakeDamage(30, p1 + blade * alongBlade);
             newHits.Add(enemy);
         }
 

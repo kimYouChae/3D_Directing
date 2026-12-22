@@ -17,5 +17,11 @@ MonoBehaviour:
   attackCooldown: 7
   attackRange: 1
   chaseMargin: 0.3
+  armorHitSparks:
+    prefab: {fileID: 496913248247719083, guid: c483142edbf33dc4d9014c13724a0175, type: 3}
+    offset: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0}
+    scale: 0.18
+    lifeTime: 0.32
   armorStart: 0.25
   armorEnd: 0.75

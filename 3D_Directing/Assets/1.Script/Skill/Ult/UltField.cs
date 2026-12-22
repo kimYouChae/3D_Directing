@@ -66,7 +66,7 @@ public class UltField : MonoBehaviour
             if (enemy == null || !hitEnemies.Add(enemy)) continue;
 
             enemy.Freeze(freezeDuration, freezeEffect);   // 장판 안에 있는 동안 계속 갱신
-            enemy.TakeDamage(damage);                     // Destroy될 수 있어 마지막에
+            enemy.TakeDamage(damage, transform.position);                     // Destroy될 수 있어 마지막에
         }
 
         DashLog.Log($"UltFieldTick t={elapsed:F2} hit={hitEnemies.Count}");

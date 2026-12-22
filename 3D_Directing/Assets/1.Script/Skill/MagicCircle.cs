@@ -55,7 +55,7 @@ public class MagicCircle : MonoBehaviour
 
             // 맞은 적의 몸에 이펙트 (데미지로 적이 Destroy돼도 이펙트는 따로 남음)
             hitEffect.Spawn(enemy.BodyPosition, Quaternion.identity);
-            enemy.TakeDamage(damage);
+            enemy.TakeDamage(damage, transform.position);
         }
 
         DashLog.Log($"MagicCircleExplode pos={transform.position} hit={hitEnemies.Count}");

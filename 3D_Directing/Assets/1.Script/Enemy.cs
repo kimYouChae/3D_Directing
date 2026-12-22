@@ -22,6 +22,7 @@ public class Enemy : MonoBehaviour
     private NavMeshAgent agent;        // 추적 이동 + 적끼리 회피 (회전은 코드가 맡음)
     private Transform target;          // 플레이어
     private float nextAttackTime;      // 다음 공격 가능 시각
+    private bool attackHitChecked;
     private float attackProgress;      // Attack 애니 진행도 (EnemyAttackState가 매 프레임 넣어 줌)
     private bool isDestroying;         // Die 끝 Destroy 한 번만
 
@@ -46,6 +47,16 @@ public class Enemy : MonoBehaviour
 
     // 콜라이더 (발밑 위치 계산용)
     private Collider bodyCollider;
+
+    [Header("Hit Recoil")]
+    [SerializeField, Min(0f)] private float recoilDistance = .12f;
+    private const float RecoilOutTime = .05f;
+    private const float RecoilReturnTime = .13f;
+    private Transform visualRig;
+    private Vector3 rigPositionBeforeRecoil;
+    private Vector3 recoilOffset, recoilStart, recoilPeak;
+    private float recoilTime;
+    private bool recoiling, offsetApplied;
 
     // 띄우기 (y만 움직임)
     private bool isLaunched;
@@ -77,6 +88,13 @@ public class Enemy : MonoBehaviour
         nextFlashTime = Time.time + flashInterval;
         bodyCollider = GetComponentInChildren<Collider>();
 
+        if (bodyRenderer is SkinnedMeshRenderer skin && skin.rootBone && skin.rootBone.IsChildOf(transform))
+        {
+            Transform rig = skin.rootBone;
+            while (rig != transform && rig.parent != transform) rig = rig.parent;
+            if (rig != transform) visualRig = rig;
+        }
+
         hp = data.MaxHp;
         animator = GetComponentInChildren<Animator>();
         target = GameManager.Instance.Miku.transform;
@@ -100,6 +118,7 @@ public class Enemy : MonoBehaviour
 
     private void Update()
     {
+        RestoreRigPose();
         TickStatus();
         if (IsFrozen)
         {
@@ -150,6 +169,51 @@ public class Enemy : MonoBehaviour
         launchDuration = duration;
 
         DashLog.Log($"Launch {name} height={height} duration={duration}");
+    }
+
+    private void BeginHitRecoil()
+    {
+        if (!visualRig || recoilDistance <= 0f) return;
+
+        Vector3 away = Vector3.ProjectOnPlane(transform.position - target.position, Vector3.up);
+        if (away.sqrMagnitude < .0001f) away = -transform.forward;
+        recoilStart = recoilOffset;
+        recoilPeak = away.normalized * recoilDistance;
+        recoilTime = 0f;
+        recoiling = true;
+    }
+
+    private void LateUpdate()
+    {
+        if (!recoiling) return;
+        recoilTime += Time.deltaTime;
+        if (recoilTime >= RecoilOutTime + RecoilReturnTime)
+        {
+            recoilOffset = Vector3.zero;
+            recoiling = false;
+            return;
+        }
+
+        recoilOffset = recoilTime < RecoilOutTime
+            ? Vector3.Lerp(recoilStart, recoilPeak, Mathf.SmoothStep(0f, 1f, recoilTime / RecoilOutTime))
+            : recoilPeak * (1f - Mathf.SmoothStep(0f, 1f, (recoilTime - RecoilOutTime) / RecoilReturnTime));
+        rigPositionBeforeRecoil = visualRig.localPosition;
+        visualRig.position += recoilOffset;
+        offsetApplied = true;
+    }
+
+    // Remove the visual offset before the Animator evaluates the next pose.
+    private void RestoreRigPose()
+    {
+        if (offsetApplied && visualRig) visualRig.localPosition = rigPositionBeforeRecoil;
+        offsetApplied = false;
+    }
+
+    private void OnDisable()
+    {
+        RestoreRigPose();
+        recoiling = false;
+        recoilOffset = Vector3.zero;
     }
 
     private void TickLaunch()
@@ -256,6 +320,7 @@ public class Enemy : MonoBehaviour
             if (Time.time >= nextAttackTime)
             {
                 SetAnim(AttackHash);
+                attackProgress = 0f;
                 state = EnemyState.Attack;
                 nextAttackTime = Time.time + data.AttackCooldown;
                 DashLog.Log($"EnemyAttack {name} distance={distance:F2}");
@@ -360,9 +425,29 @@ public class Enemy : MonoBehaviour
     }
 
     // ---- EnemyAttackState ----
-    public void OnAttackEnter() => attackProgress = 0f;
+    public void OnAttackEnter()
+    {
+        attackProgress = 0f;
+        attackHitChecked = false;
+    }
 
-    public void SetAttackProgress(float t) => attackProgress = t;
+    public void SetAttackProgress(float t)
+    {
+        if (state != EnemyState.Attack) return;
+        attackProgress = t;
+        if (attackHitChecked || t < data.AttackHitTime) return;
+
+        // A miss also consumes this swing.
+        attackHitChecked = true;
+        Vector3 center = transform.position + transform.forward;
+        foreach (var hit in Physics.OverlapSphere(center, 1f, Physics.AllLayers, QueryTriggerInteraction.Ignore))
+        {
+            var miku = hit.GetComponentInParent<MikuCharacter>();
+            if (miku == null || miku.transform != target) continue;
+            miku.TakeDamage(data.AttackDamage);
+            break;
+        }
+    }
 
     public void OnAttackExit()
     {
@@ -391,11 +476,29 @@ public class Enemy : MonoBehaviour
     #endregion
 
     // 데미지 받기
-    public void TakeDamage(float damage)
+    public void TakeDamage(float damage) => TakeDamage(damage, target ? target.position : transform.position - transform.forward);
+
+    public void TakeDamage(float damage, Vector3 hitOrigin)
     {
         // 죽은 뒤(Die 애니 중) 장판·마법에 또 맞는 것 무시
         if (isDead) return;
 
+        bool armor = IsSuperArmor;
+        if (armor && damage > 0f)
+        {
+            Vector3 center = bodyCollider.bounds.center;
+            Vector3 outward = (hitOrigin - center).normalized;
+            if (outward.sqrMagnitude < .001f) outward = -transform.forward;
+            Vector3 point = bodyCollider.ClosestPoint(hitOrigin);
+            // Overlap queries can place the weapon inside the body. Recover a surface contact.
+            if ((point - hitOrigin).sqrMagnitude < .000001f)
+            {
+                float reach = bodyCollider.bounds.extents.magnitude + .05f;
+                if (bodyCollider.Raycast(new Ray(center + outward * reach, -outward), out RaycastHit contact, reach * 2f))
+                    point = contact.point;
+            }
+            data.ArmorHitSparks.Spawn(point, Quaternion.LookRotation(outward));
+        }
         hp -= damage;
 
         // hp가 0 이하 -> Die 애니, Destroy는 애니 끝(OnDieEnd)
@@ -411,7 +514,7 @@ public class Enemy : MonoBehaviour
             return;
         }
 
-        bool armor = IsSuperArmor;
+        if (damage > 0f) BeginHitRecoil();
         DashLog.Log($"EnemyHit {name} state={state} t={attackProgress:F3} armor={armor} hp={hp}");
 
         // 선딜·후딜·Walk·Idle(대기) 중에만 경직. Hit 중에 또 맞으면 데미지만

@@ -13,6 +13,14 @@ public class EnemyData : ScriptableObject
     [SerializeField, Range(0f, 1f)] private float armorStart;   // 슈퍼아머 시작 (Attack 애니 진행도)
     [SerializeField, Range(0f, 1f)] private float armorEnd;     // 슈퍼아머 끝 (Attack 애니 진행도)
 
+    [SerializeField, Range(0f, 1f)] private float attackHitTime = .5f;
+    [SerializeField, Min(0f)] private float attackDamage = 10f;
+
+    public float AttackHitTime => attackHitTime;
+    public float AttackDamage => attackDamage;
+    [SerializeField] private EffectSpawn armorHitSparks;
+    public EffectSpawn ArmorHitSparks => armorHitSparks;
+
     public float MaxHp => maxHp;
     public float MoveSpeed => moveSpeed;
     public float AttackCooldown => attackCooldown;
