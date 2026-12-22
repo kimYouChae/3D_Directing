@@ -27,6 +27,7 @@ public class MikuCharacter : MonoBehaviour
     private MikuMovement movement;
     [SerializeField]
     private Animator animator;
+    private static readonly int WalkAmountId = Animator.StringToHash("WalkAmount");
     [SerializeField]
     private GameObject mainCamera;
 
@@ -189,6 +190,9 @@ public class MikuCharacter : MonoBehaviour
                     TickSkill((float)(ultDirector.time / ultDirector.duration));
                 break;
         }
+
+        float walkAmount = playerState == PlayerState.Locomotion ? movement.WalkAmount : 0f;
+        animator.SetFloat(WalkAmountId, walkAmount);
     }
     private void LateUpdate()
     {

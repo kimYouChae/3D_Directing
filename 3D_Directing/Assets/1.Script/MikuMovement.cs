@@ -30,6 +30,7 @@ public class MikuMovement : MonoBehaviour
     private float speedChangerate = 10f; // 속도내기 <-> 감소하기 사이 비율
 
     private float moveSpeed = 2f;
+    public float WalkAmount => controller.isGrounded ? Mathf.Clamp01(Vector3.ProjectOnPlane(controller.velocity, Vector3.up).magnitude / moveSpeed) : 0f;
     private float sprintSpeed = 5.3f;
 
     private float targetRotation = 0.0f;
@@ -61,8 +62,67 @@ public class MikuMovement : MonoBehaviour
     #endregion
 
 
+    [Header("Foot IK")]
+    [SerializeField] private LayerMask footSurfaceLayers = Physics.DefaultRaycastLayers;
+    [SerializeField, Range(0f, 1f)] private float footIKWeight = 1f;
+    [SerializeField, Min(.01f)] private float maxFootAdjustment = .12f;
+    private readonly RaycastHit[] footHits = new RaycastHit[16];
+    private Animator footAnimator;
+    private MikuCharacter character;
+    private static readonly int IdleWalkState = Animator.StringToHash("Base Layer.Idle_2");
+
+    private void OnAnimatorIK(int layerIndex)
+    {
+        if (layerIndex != 0 || !footAnimator || !footAnimator.isHuman) return;
+        bool walking = character && character.IsLocomotion && controller && controller.isGrounded
+            && footAnimator.GetCurrentAnimatorStateInfo(0).fullPathHash == IdleWalkState
+            && !footAnimator.IsInTransition(0);
+        PlaceFoot(AvatarIKGoal.LeftFoot, footAnimator.leftFeetBottomHeight, walking);
+        PlaceFoot(AvatarIKGoal.RightFoot, footAnimator.rightFeetBottomHeight, walking);
+    }
+
+    private void PlaceFoot(AvatarIKGoal goal, float soleHeight, bool walking)
+    {
+        footAnimator.SetIKPositionWeight(goal, 0f);
+        footAnimator.SetIKRotationWeight(goal, 0f);
+        if (!walking || footIKWeight <= 0f) return;
+
+        Vector3 ankle = footAnimator.GetIKPosition(goal);
+        float floor = controller.bounds.min.y;
+        float lift = Mathf.Max(0f, ankle.y - soleHeight - floor);
+        // Let the animated swing foot clear the floor while the planted foot follows it.
+        float weight = footIKWeight * (1f - Mathf.SmoothStep(0f, 1f, lift / maxFootAdjustment));
+        if (weight <= 0f) return;
+
+        Vector3 origin = new Vector3(ankle.x, floor + maxFootAdjustment + .02f, ankle.z);
+        int count = Physics.RaycastNonAlloc(origin, Vector3.down, footHits,
+            maxFootAdjustment * 2f + .04f, footSurfaceLayers, QueryTriggerInteraction.Ignore);
+        int best = -1;
+        float nearest = float.PositiveInfinity;
+        float minNormalY = Mathf.Cos(controller.slopeLimit * Mathf.Deg2Rad);
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit hit = footHits[i];
+            if (hit.distance >= nearest || hit.normal.y < minNormalY || hit.collider.transform.IsChildOf(transform)) continue;
+            nearest = hit.distance;
+            best = i;
+        }
+        if (best < 0) return;
+
+        RaycastHit surface = footHits[best];
+        Quaternion animatedRotation = footAnimator.GetIKRotation(goal);
+        Vector3 target = ankle;
+        target.y += Mathf.Clamp(surface.point.y + soleHeight - ankle.y, -maxFootAdjustment, maxFootAdjustment);
+        footAnimator.SetIKPosition(goal, target);
+        footAnimator.SetIKRotation(goal, Quaternion.FromToRotation(animatedRotation * Vector3.up, surface.normal) * animatedRotation);
+        footAnimator.SetIKPositionWeight(goal, weight);
+        footAnimator.SetIKRotationWeight(goal, weight);
+    }
+
     private void Awake()
     {
+        footAnimator = GetComponent<Animator>();
+        character = GetComponent<MikuCharacter>();
         mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
     }
 
