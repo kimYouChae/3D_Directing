@@ -318,7 +318,13 @@ public class MikuCharacter : MonoBehaviour
             //##TODO : 데미지 하드코딩 수정 필요 
             Vector3 blade = p2 - p1;
             float alongBlade = Mathf.Clamp01(Vector3.Dot(hit.bounds.center - p1, blade) / Mathf.Max(blade.sqrMagnitude, .000001f));
-            enemy.TakeDamage(normalAttackDamage, p1 + blade * alongBlade);
+            Vector3 swing = weapon.SwingDirection(alongBlade);
+            if (stemp == AttackStep.First && Camera.main is Camera camera)
+            {
+                // The opening cut reads from lower left to upper right in the combat view.
+                swing = (camera.transform.right + camera.transform.up).normalized;
+            }
+            enemy.TakeDamage(normalAttackDamage, p1 + blade * alongBlade, swing);
             newHits.Add(enemy);
         }
 

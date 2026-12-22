@@ -494,7 +494,9 @@ public class Enemy : MonoBehaviour
     // 데미지 받기
     public void TakeDamage(float damage) => TakeDamage(damage, target ? target.position : transform.position - transform.forward);
 
-    public void TakeDamage(float damage, Vector3 hitOrigin)
+    private WhiteSlashFlash slashFlash;
+
+    public void TakeDamage(float damage, Vector3 hitOrigin, Vector3 swingDirection = default)
     {
         // 죽은 뒤(Die 애니 중) 장판·마법에 또 맞는 것 무시
         if (isDead) return;
@@ -514,6 +516,11 @@ public class Enemy : MonoBehaviour
                     point = contact.point;
             }
             data.ArmorHitSparks.Spawn(point, Quaternion.LookRotation(outward));
+        }
+        if (!armor && damage > 0f && swingDirection.sqrMagnitude > 0f)
+        {
+            if (!slashFlash) slashFlash = WhiteSlashFlash.Create(transform);
+            slashFlash.Play(hitOrigin, swingDirection, bodyCollider);
         }
         if (damage > 0f) BeginHitRecoil();
         hp -= damage;

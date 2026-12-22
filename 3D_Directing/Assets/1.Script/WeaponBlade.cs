@@ -5,6 +5,27 @@ public class WeaponBlade : MonoBehaviour
     private float length = 0.3f;
     private float radius = 0.02f;
 
+    private Vector3 previousBase, previousTip, baseTravel, tipTravel;
+    private bool sampled;
+
+    private void OnEnable() => sampled = false;
+
+    private void LateUpdate()
+    {
+        GetCapsule(out var bladeBase, out var bladeTip);
+        baseTravel = sampled ? bladeBase - previousBase : Vector3.zero;
+        tipTravel = sampled ? bladeTip - previousTip : Vector3.zero;
+        previousBase = bladeBase;
+        previousTip = bladeTip;
+        sampled = true;
+    }
+
+    public Vector3 SwingDirection(float alongBlade)
+    {
+        Vector3 travel = Vector3.Lerp(baseTravel, tipTravel, alongBlade);
+        return travel.sqrMagnitude > .00000001f ? travel.normalized : transform.right;
+    }
+
     public float Radius => radius;
 
     // OverlapCapsule에 넘길 양 끝 구의 중심
