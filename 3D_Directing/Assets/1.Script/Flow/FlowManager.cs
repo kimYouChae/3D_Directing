@@ -30,6 +30,7 @@ public class FlowManager : Singleton<FlowManager>
 
     private IEnumerator Flow()
     {
+        Miku.IsInRoom = true;
         yield return null;   // MikuCharacter.Start(Locomotion 초기화)보다 뒤에 시작
 
         // Miku.Teleport(roomStart);
@@ -66,6 +67,7 @@ public class FlowManager : Singleton<FlowManager>
         Miku.EnterCutscene();
         yield return Timeline.PlayAll(timelines.Master);
         Miku.Teleport(fieldStart);
+        Miku.IsInRoom = false;
         yield return Timeline.PlayAll(timelines.Arrive);
 
         // 전투: 도착 컷신 끝 -> 1웨이브 생성 -> 조작 해제
@@ -96,6 +98,7 @@ public class FlowManager : Singleton<FlowManager>
 
         // 방 복귀 -> 앤드
         field.Cleanup();
+        Miku.IsInRoom = true;
         Miku.Teleport(roomStart);
         yield return Timeline.PlayAll(timelines.End);
     }

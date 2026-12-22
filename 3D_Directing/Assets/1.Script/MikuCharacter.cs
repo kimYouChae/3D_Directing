@@ -58,6 +58,7 @@ public class MikuCharacter : MonoBehaviour
     private Vector2 lookInput;
     private bool jumpInput;
     private bool sprintInput;
+    public bool IsInRoom { get; set; }
     #endregion
 
     #region Dash
@@ -350,7 +351,7 @@ public class MikuCharacter : MonoBehaviour
         if (kb.spaceKey.wasPressedThisFrame) jumpInput = true;
 
         // 달리기 ( 키가 눌려있는 모든 프레임 동안 )
-        sprintInput = kb.leftShiftKey.isPressed;
+        sprintInput = !IsInRoom && kb.leftShiftKey.isPressed;
 
         // 왼 마우스 입력된 순간 
         if (mouse.leftButton.wasPressedThisFrame)
@@ -384,6 +385,8 @@ public class MikuCharacter : MonoBehaviour
                 StartDodge(CheckPerfectDodge());
             }
         }
+
+        if (IsInRoom) return;
 
         // 입력 감지 로그 (스킬 판정과 별개로, 키가 눌린 프레임 그대로)
         if (kb.digit1Key.wasPressedThisFrame) DashLog.Log($"RawInput key=1 state={playerState} approaching={isApproaching}");
