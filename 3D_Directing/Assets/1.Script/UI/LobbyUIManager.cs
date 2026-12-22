@@ -6,11 +6,13 @@ using UnityEngine.UI;
 // 버튼 Inspector의 OnClick은 비워 둘 것 (채우면 두 번 호출됨)
 public class LobbyUIManager : Singleton<LobbyUIManager>
 {
+    public FieldTransitionOverlay FieldOverlay { get; private set; }
     [SerializeField] private GameObject resultPanel;
     [SerializeField] private Button resultButton;
 
     protected override void OnSingletonAwake()
     {
+        FieldOverlay = FieldTransitionOverlay.Create(transform);
         resultButton.onClick.AddListener(OnResultButton);
         resultPanel.SetActive(false);
     }

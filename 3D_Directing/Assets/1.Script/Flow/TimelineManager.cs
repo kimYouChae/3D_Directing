@@ -70,7 +70,7 @@ public class TimelineManager : Singleton<TimelineManager>
             yield return Play(asset);
     }
 
-    public IEnumerator Play(PlayableAsset asset)
+    public IEnumerator Play(PlayableAsset asset, Action<double> onTime = null)
     {
         Miku.EnterCutscene();
 
@@ -83,7 +83,11 @@ public class TimelineManager : Singleton<TimelineManager>
 
         yield return null;   // Play 직후 프레임은 건너뛰고 재생 상태를 확인
         DashLog.Log($"CutsceneFrame1 asset={asset.name} miku={Miku.transform.position}");
-        yield return new WaitUntil(() => director.state != PlayState.Playing);   // Wrap Mode가 Hold면 안 끝남 -> None
+        while (director.state == PlayState.Playing)
+        {
+            onTime?.Invoke(director.time);
+            yield return null;
+        }
 
         DashLog.Log($"CutsceneEnd asset={asset.name} miku={Miku.transform.position}");
     }

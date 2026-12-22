@@ -55,7 +55,7 @@ public class FlowManager : Singleton<FlowManager>
         if (timelines == null) yield break;
 
         // 방: 시작 -> 해제 -> 컴퓨터 앞에서 E
-        yield return Timeline.PlayAll(timelines.Start);
+
         Miku.ExitCutscene();
 
         dreamRequested = false;
@@ -65,10 +65,14 @@ public class FlowManager : Singleton<FlowManager>
 
         // 마스터에게 상호작용 -> 필드 도착 (사이에 해제 없음)
         Miku.EnterCutscene();
-        yield return Timeline.PlayAll(timelines.Master);
+        var overlay = LobbyUIManager.Instance.FieldOverlay;
+        overlay.ShowLoading();
         Miku.Teleport(fieldStart);
         Miku.IsInRoom = false;
-        yield return Timeline.PlayAll(timelines.Arrive);
+        yield return new WaitForSecondsRealtime(3f);
+        overlay.BeginIntro(CurrentDay);
+        yield return Timeline.Play(timelines.Intro, overlay.SetIntroTime);
+        overlay.Hide();
 
         // 전투: 도착 컷신 끝 -> 1웨이브 생성 -> 조작 해제
         field.SpawnWave1(data);

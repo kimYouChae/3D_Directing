@@ -7,13 +7,9 @@ using UnityEngine.Playables;
 [CreateAssetMenu(menuName = "Flow/TimelineByDay")]
 public class TimelineByDay : ScriptableObject
 {
-    [SerializeField] private PlayableAsset[] start;    // 하루 시작 (방)
-    [SerializeField] private PlayableAsset[] master;   // 마스터(컴퓨터)에게 상호작용
-    [SerializeField] private PlayableAsset[] arrive;   // 필드 도착 (예: FieldArrive_Day1, Intro)
+    [SerializeField] private PlayableAsset intro;
     [SerializeField] private PlayableAsset[] end;      // 하루 끝 (방 복귀 후)
 
-    public IReadOnlyList<PlayableAsset> Start => start;
-    public IReadOnlyList<PlayableAsset> Master => master;
-    public IReadOnlyList<PlayableAsset> Arrive => arrive;
+    public PlayableAsset Intro => intro;
     public IReadOnlyList<PlayableAsset> End => end;
 }
