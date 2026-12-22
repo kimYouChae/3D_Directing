@@ -15,6 +15,10 @@ public class Enemy : MonoBehaviour
     private static readonly int HitHash = Animator.StringToHash("Hit");
     private static readonly int DieHash = Animator.StringToHash("Die");
 
+    private static readonly int HitStateHash = Animator.StringToHash("Base Layer.Monster_Hit");
+    private static readonly int IdleStateHash = Animator.StringToHash("Base Layer.Monster_Idle01");
+    private static readonly int WalkStateHash = Animator.StringToHash("Base Layer.Monster_Walk");
+
     private enum EnemyState { Idle, Walk, Attack, Hit, Dead }
     private EnemyState state;
 
@@ -51,12 +55,13 @@ public class Enemy : MonoBehaviour
 
     [Header("Hit Recoil")]
     [SerializeField, Min(0f)] private float recoilDistance = .12f;
+    [SerializeField, Min(0f)] private float recoilDelay = .3f;
     private const float RecoilOutTime = .05f;
     private const float RecoilReturnTime = .13f;
     private Transform visualRig;
     private Vector3 rigPositionBeforeRecoil;
     private Vector3 recoilOffset, recoilStart, recoilPeak;
-    private float recoilTime;
+    private float recoilStartsAt;
     private bool recoiling, offsetApplied;
 
     // 띄우기 (y만 움직임)
@@ -175,20 +180,21 @@ public class Enemy : MonoBehaviour
 
     private void BeginHitRecoil()
     {
-        if (!visualRig || recoilDistance <= 0f) return;
+        if (recoiling || !visualRig || recoilDistance <= 0f) return;
 
         Vector3 away = Vector3.ProjectOnPlane(transform.position - target.position, Vector3.up);
         if (away.sqrMagnitude < .0001f) away = -transform.forward;
         recoilStart = recoilOffset;
         recoilPeak = away.normalized * recoilDistance;
-        recoilTime = 0f;
+        recoilStartsAt = Time.time + recoilDelay;
         recoiling = true;
     }
 
     private void LateUpdate()
     {
         if (!recoiling) return;
-        recoilTime += Time.deltaTime;
+        float recoilTime = Time.time - recoilStartsAt;
+        if (recoilTime < 0f) return;
         if (recoilTime >= RecoilOutTime + RecoilReturnTime)
         {
             recoilOffset = Vector3.zero;
@@ -403,12 +409,17 @@ public class Enemy : MonoBehaviour
     // (전환에 안 쓰이고 남은 트리거가 나중에 엉뚱한 상태에서 발동하는 것 방지. 예: Idle 트리거가 남은 채 Hit -> Walk 복귀 후 바로 Idle로 빠짐)
     private void SetAnim(int hash)
     {
+        ResetAnimTriggers();
+        animator.SetTrigger(hash);
+    }
+
+    private void ResetAnimTriggers()
+    {
         animator.ResetTrigger(IdleHash);
         animator.ResetTrigger(WalkHash);
         animator.ResetTrigger(AttackHash);
         animator.ResetTrigger(HitHash);
         animator.ResetTrigger(DieHash);
-        animator.SetTrigger(hash);
     }
 
     // y를 뺀 플레이어까지 거리
@@ -464,7 +475,9 @@ public class Enemy : MonoBehaviour
     public void OnHitEnd()
     {
         if (state != EnemyState.Hit) return;
-        state = EnemyState.Walk;
+        bool inRange = FlatDistanceToTarget() <= data.AttackRange;
+        state = inRange ? EnemyState.Idle : EnemyState.Walk;
+        animator.CrossFadeInFixedTime(inRange ? IdleStateHash : WalkStateHash, .05f, 0);
         DashLog.Log($"EnemyHitEnd {name}");
     }
 
@@ -502,6 +515,7 @@ public class Enemy : MonoBehaviour
             }
             data.ArmorHitSparks.Spawn(point, Quaternion.LookRotation(outward));
         }
+        if (damage > 0f) BeginHitRecoil();
         hp -= damage;
 
         // hp가 0 이하 -> Die 애니, Destroy는 애니 끝(OnDieEnd)
@@ -518,15 +532,14 @@ public class Enemy : MonoBehaviour
             return;
         }
 
-        if (damage > 0f) BeginHitRecoil();
         DashLog.Log($"EnemyHit {name} state={state} t={attackProgress:F3} armor={armor} hp={hp}");
 
-        // 선딜·후딜·Walk·Idle(대기) 중에만 경직. Hit 중에 또 맞으면 데미지만
-        if (!armor && (state == EnemyState.Idle || state == EnemyState.Walk || state == EnemyState.Attack))
+        if (damage > 0f && !armor)
         {
             StopAgent();
-            SetAnim(HitHash);
             state = EnemyState.Hit;
+            ResetAnimTriggers();
+            animator.Play(HitStateHash, 0, 0f);
         }
     }
 }

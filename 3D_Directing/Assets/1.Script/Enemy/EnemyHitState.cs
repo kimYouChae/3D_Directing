@@ -1,10 +1,10 @@
 using UnityEngine;
 
-// 적 Hit 상태에 붙임: 경직이 끝나면 Walk로 복귀
 public class EnemyHitState : StateMachineBehaviour
 {
-    override public void OnStateExit(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
+    public override void OnStateUpdate(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
     {
-        animator.GetComponentInParent<Enemy>().OnHitEnd();
+        if (stateInfo.normalizedTime >= 1f && !animator.IsInTransition(layerIndex))
+            animator.GetComponentInParent<Enemy>().OnHitEnd();
     }
 }
