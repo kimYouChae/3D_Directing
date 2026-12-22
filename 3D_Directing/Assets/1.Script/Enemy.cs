@@ -39,11 +39,12 @@ public class Enemy : MonoBehaviour
     [SerializeField] private float flashInterval = 3f;    // 테스트용 반짝임 간격
     [SerializeField] private float perfectWindow = 0.3f;  // 창 길이 (게임 시간)
     [SerializeField] private Renderer bodyRenderer;       // 창 열림 표시용
-    [SerializeField] private Color flashColor = Color.red;
+    [SerializeField] private Transform eyeFlashAnchor;
+    [SerializeField] private RedEyeFlashController eyeFlashPrefab;
+    private RedEyeFlashController eyeFlash;
 
     private float flashTime = float.NegativeInfinity;     // 마지막 반짝임 시각
     private float nextFlashTime;
-    private Color originalColor;
 
     // 콜라이더 (발밑 위치 계산용)
     private Collider bodyCollider;
@@ -84,7 +85,8 @@ public class Enemy : MonoBehaviour
 
     private void Start()
     {
-        originalColor = bodyRenderer.material.color;
+        if (eyeFlashPrefab && eyeFlashAnchor)
+            eyeFlash = Instantiate(eyeFlashPrefab, eyeFlashAnchor, false);
         nextFlashTime = Time.time + flashInterval;
         bodyCollider = GetComponentInChildren<Collider>();
 
@@ -119,6 +121,7 @@ public class Enemy : MonoBehaviour
     private void Update()
     {
         RestoreRigPose();
+        if (flashTime != float.NegativeInfinity && !IsPerfectWindowOpen) ConsumePerfectWindow();
         TickStatus();
         if (IsFrozen)
         {
@@ -131,21 +134,19 @@ public class Enemy : MonoBehaviour
         TickKnockback();
         SyncAgentDisplacement();
 
-        if (Time.time >= nextFlashTime)
+        if (!isDead && Time.time >= nextFlashTime)
         {
-            Flash();
+            OpenPerfectWindow();
             nextFlashTime += flashInterval;
         }
-
-        // 창이 열린 동안만 반짝임 색
-        bodyRenderer.material.color = IsPerfectWindowOpen ? flashColor : originalColor;
 
         TickBehaviour();
     }
 
-    private void Flash()
+    private void OpenPerfectWindow()
     {
         flashTime = Time.time;
+        if (eyeFlash) eyeFlash.PlayForDuration(perfectWindow);
         // DashLog.Log($"EnemyFlash {name}");
     }
 
@@ -154,6 +155,7 @@ public class Enemy : MonoBehaviour
     public void ConsumePerfectWindow()
     {
         flashTime = float.NegativeInfinity;
+        if (eyeFlash) eyeFlash.Stop();
     }
 
     #region Hit Reaction
@@ -211,6 +213,7 @@ public class Enemy : MonoBehaviour
 
     private void OnDisable()
     {
+        ConsumePerfectWindow();
         RestoreRigPose();
         recoiling = false;
         recoilOffset = Vector3.zero;
@@ -505,6 +508,7 @@ public class Enemy : MonoBehaviour
         if (hp <= 0)
         {
             isDead = true;
+            ConsumePerfectWindow();
             state = EnemyState.Dead;
             bodyCollider.enabled = false;   // 무기 판정·퍼펙트 회피·장판 대상에서 빠짐
             agent.enabled = false;          // 시체는 다른 적의 회피 대상에서 빠짐
