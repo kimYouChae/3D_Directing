@@ -32,7 +32,7 @@ public class FlowManager : Singleton<FlowManager>
     {
         yield return null;   // MikuCharacter.Start(Locomotion 초기화)보다 뒤에 시작
 
-        Miku.Teleport(roomStart);
+        // Miku.Teleport(roomStart);
         yield return Timeline.Play(Timeline.Opening);
 
         for (int i = 0; i < days.Length; i++)
