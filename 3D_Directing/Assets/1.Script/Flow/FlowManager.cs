@@ -46,8 +46,16 @@ public class FlowManager : Singleton<FlowManager>
         yield return null;   // MikuCharacter.Start(Locomotion 초기화)보다 뒤에 시작
 
         // Miku.Teleport(roomStart);
-        yield return Timeline.Play(Timeline.Opening);
-        SoundManager.Instance.PlayBGM(BGMType.Room);
+        var opening = Timeline.Opening;
+        const double roomMusicLead = 0.5;
+        bool roomMusicStarted = false;
+        yield return Timeline.Play(opening, time =>
+        {
+            if (roomMusicStarted || time < opening.duration - roomMusicLead) return;
+            SoundManager.Instance.PlayBGM(BGMType.Room);
+            roomMusicStarted = true;
+        });
+        if (!roomMusicStarted) SoundManager.Instance.PlayBGM(BGMType.Room);
 
         for (int i = 0; i < days.Length; i++)
         {
