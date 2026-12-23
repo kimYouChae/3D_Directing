@@ -39,6 +39,15 @@ public class MikuMovement : MonoBehaviour
     }
     private float sprintSpeed = 5.3f;
 
+    private static readonly int PivotState = Animator.StringToHash("Base Layer.Running Turn 180");
+    private float pivotStartYaw;
+    private float pivotAngle;
+    private Vector3 pivotEntryVelocity;
+    private Vector2 sprintHeading;
+    private float headingTime = float.NegativeInfinity;
+    private const float DirectionChangeWindow = .14f;
+    private const float PivotThreshold = 75f;
+
     private float targetRotation = 0.0f;
     private float rotationVelocity;
     private float rotationSmothTime = 0.12f;  // 캐릭터 회전 속도
@@ -149,7 +158,54 @@ public class MikuMovement : MonoBehaviour
     {
         JumpAndGravity(jumpInput);
         GroundedCheck();
-        Move(sprintInput , moveInput);
+        if (moveInput != Vector2.zero)
+            targetRotation = Mathf.Atan2(moveInput.x, moveInput.y) * Mathf.Rad2Deg + mainCamera.transform.eulerAngles.y;
+
+        bool transitioning = footAnimator.IsInTransition(0);
+        var state = transitioning ? footAnimator.GetNextAnimatorStateInfo(0) : footAnimator.GetCurrentAnimatorStateInfo(0);
+        if (state.fullPathHash == PivotState)
+        {
+            float progress = Mathf.Clamp01(state.normalizedTime);
+            float turn = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.12f, .78f, progress));
+            transform.rotation = Quaternion.Euler(0f, pivotStartYaw + pivotAngle * turn, 0f);
+            Vector3 velocity = pivotEntryVelocity * (1f - Mathf.InverseLerp(0f, .28f, progress));
+            if (moveInput != Vector2.zero)
+                velocity += transform.forward * ((sprintInput ? sprintSpeed : moveSpeed) * Mathf.InverseLerp(.68f, 1f, progress));
+            controller.Move((velocity + Vector3.up * verticalVelocity) * Time.deltaTime);
+            if (progress >= .97f || jumpInput)
+                footAnimator.CrossFadeInFixedTime(IdleWalkState, .06f, 0);
+            return;
+        }
+
+        if (!transitioning && state.fullPathHash == IdleWalkState && controller.isGrounded &&
+            !jumpInput && sprintInput)
+        {
+            Vector3 velocity = Vector3.ProjectOnPlane(controller.velocity, Vector3.up);
+            bool recentHeading = Time.time - headingTime <= DirectionChangeWindow;
+            if (moveInput != Vector2.zero)
+            {
+                // Compare camera-relative inputs so the same turn works on every axis.
+                // Keep the reference briefly while keys overlap during a direction change.
+                if (recentHeading && Vector2.Angle(sprintHeading, moveInput) >= PivotThreshold)
+                {
+                    pivotStartYaw = transform.eulerAngles.y;
+                    pivotAngle = Mathf.DeltaAngle(pivotStartYaw, targetRotation);
+                    pivotEntryVelocity = velocity;
+                    headingTime = float.NegativeInfinity;
+                    rotationVelocity = 0f;
+                    footAnimator.CrossFadeInFixedTime(PivotState, .06f, 0, 0f);
+                    controller.Move((velocity + Vector3.up * verticalVelocity) * Time.deltaTime);
+                    return;
+                }
+                if (velocity.magnitude >= sprintSpeed * .7f && (!recentHeading || sprintHeading == moveInput))
+                {
+                    sprintHeading = moveInput;
+                    headingTime = Time.time;
+                }
+            }
+        }
+        else headingTime = float.NegativeInfinity;
+        Move(sprintInput, moveInput);
     }
 
     public void CameraTick(Vector2 lookInput) 
@@ -275,14 +331,11 @@ public class MikuMovement : MonoBehaviour
         // if(animationBlend < 0.01f) animationBlend = 0.0f;
 
         // 3. 캐릭터 회전 
-        Vector3 inputDirection = new Vector3(moveInput.x, 0, moveInput.y);
 
         // 움직이고 있으면 
         if (moveInput != Vector2.zero) 
         {
             // 입력 방향 각도 + 카메라가 보는 각도 
-            targetRotation = Mathf.Atan2(inputDirection.x, inputDirection.z) * Mathf.Rad2Deg +
-                mainCamera.transform.eulerAngles.y;
 
             float rotation = Mathf.SmoothDampAngle(transform.eulerAngles.y, 
                 targetRotation, ref rotationVelocity, rotationSmothTime);
