@@ -19,7 +19,7 @@ public class UltTimeScale : MonoBehaviour
         //히트스톱이 timeScale을 잡고 있는 동안은 덮어쓰지 않음
         if (MikuHitFeedback != null && MikuHitFeedback.IsHitStop) return;
 
-        Time.timeScale = scale;
+        FinalBlowClock.SetGameplayScale(scale);
     }
 
     void OnDisable()
@@ -27,6 +27,6 @@ public class UltTimeScale : MonoBehaviour
         // 히트스톱 중에 꺼지면 복구는 히트스톱에 맡김
         if (MikuHitFeedback != null && MikuHitFeedback.IsHitStop) return;
 
-        Time.timeScale = 1f;   // 구간이 끝나면 반드시 복구
+        FinalBlowClock.SetGameplayScale(1f);   // 구간이 끝나면 반드시 복구
     }
 }

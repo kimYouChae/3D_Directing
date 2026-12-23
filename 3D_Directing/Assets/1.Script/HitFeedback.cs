@@ -94,11 +94,11 @@ public class HitFeedback : MonoBehaviour
     public void StartHitStop(float duration, float timeScale)
     {
         // 퍼펙트 회피 슬로우가 timeScale을 쓰는 중이면 건드리지 않음
-        if (owner.IsPerfectDodge) return;
+        if (FinalBlowClock.Active || owner.IsPerfectDodge) return;
 
         isHitStop = true;
         hitStopEndTime = Time.unscaledTime + duration;
-        Time.timeScale = timeScale;
+        FinalBlowClock.SetGameplayScale(timeScale);
 
         DashLog.Log($"HitStopStart duration={duration} ts={timeScale} real={Time.unscaledTime:F3}");
     }
@@ -114,7 +114,7 @@ public class HitFeedback : MonoBehaviour
         if (!isHitStop) return;
 
         isHitStop = false;
-        Time.timeScale = 1f;
+        FinalBlowClock.SetGameplayScale(1f);
 
         DashLog.Log($"HitStopEnd real={Time.unscaledTime:F3}");
     }

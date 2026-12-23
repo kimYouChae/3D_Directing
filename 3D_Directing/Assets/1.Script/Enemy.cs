@@ -36,6 +36,7 @@ public class Enemy : MonoBehaviour
                                 && attackProgress <= data.ArmorEnd;
 
     // 죽을 때 한 번 (FieldManager가 alive에서 빼는 데 사용)
+    public Vector3 FinalHitPoint { get; private set; }
     public event Action<Enemy> Died;
     private bool isDead;   // 같은 프레임에 여러 번 맞아도 Died가 한 번만 불리게
 
@@ -531,6 +532,14 @@ public class Enemy : MonoBehaviour
             isDead = true;
             ConsumePerfectWindow();
             state = EnemyState.Dead;
+            FinalHitPoint = swingDirection.sqrMagnitude > .00001f ? bodyCollider.ClosestPoint(hitOrigin) : BodyPosition;
+            if (Camera.main is Camera camera)
+            {
+                Vector3 view = (FinalHitPoint - camera.transform.position).normalized;
+                float reach = bodyCollider.bounds.size.magnitude + .1f;
+                if (bodyCollider.Raycast(new Ray(FinalHitPoint - view * reach, view), out var surface, 2f * reach))
+                    FinalHitPoint = surface.point;
+            }
             bodyCollider.enabled = false;   // 무기 판정·퍼펙트 회피·장판 대상에서 빠짐
             agent.enabled = false;          // 시체는 다른 적의 회피 대상에서 빠짐
             Died?.Invoke(this);             // FieldManager 카운트는 즉시

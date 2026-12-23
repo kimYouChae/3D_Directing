@@ -17,7 +17,7 @@ public sealed class CombatHud : MonoBehaviour
 
     private void LateUpdate()
     {
-        hud.enabled = player.isActiveAndEnabled && !player.IsInRoom && player.playerState != PlayerState.Cutscene;
+        hud.enabled = !FinalBlowClock.Active && player.isActiveAndEnabled && !player.IsInRoom && player.playerState != PlayerState.Cutscene;
         if (!hud.enabled) return;
 
         health.fillAmount = player.HealthFraction;

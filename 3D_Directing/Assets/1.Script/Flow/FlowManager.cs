@@ -98,7 +98,7 @@ public class FlowManager : Singleton<FlowManager>
 
         // 2웨이브 전멸 + 공격·회피·궁극기가 끝나 Locomotion으로 돌아올 때까지
         yield return new WaitUntil(() => field.AliveCount == 0);
-        yield return new WaitUntil(() => Miku.IsLocomotion);
+        yield return new WaitUntil(() => Miku.IsLocomotion && !field.FinalBlowPlaying);
         DashLog.Log($"DayClear day={CurrentDay}");
 
         // 포탈에서 E

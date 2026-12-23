@@ -18,10 +18,20 @@ public class FieldManager : MonoBehaviour
 
     private readonly List<Enemy> alive = new List<Enemy>();   // 살아 있는 적
 
+    private bool finalWaveArmed;
+    private FinalBlowEffect finalBlow;
+    public bool FinalBlowPlaying => finalBlow && finalBlow.Playing;
+
     public int AliveCount => alive.Count;
 
-    public void SpawnWave1(DayData data) => Spawn(data.Wave1, wave1Points, "Wave1");
-    public void SpawnWave2(DayData data) => Spawn(data.Wave2, wave2Points, "Wave2");
+    public void SpawnWave1(DayData data) {
+        finalWaveArmed = false;
+        Spawn(data.Wave1, wave1Points, "Wave1");
+    }
+    public void SpawnWave2(DayData data) {
+        finalWaveArmed = true;
+        Spawn(data.Wave2, wave2Points, "Wave2");
+    }
 
     private void Spawn(DayData.EnemySpawn[] wave, Transform[] spawnPoints, string label)
     {
@@ -54,7 +64,13 @@ public class FieldManager : MonoBehaviour
     private void OnEnemyDied(Enemy enemy)
     {
         enemy.Died -= OnEnemyDied;
-        alive.Remove(enemy);
+        if (!alive.Remove(enemy)) return;
+        if (finalWaveArmed && alive.Count == 0)
+        {
+            finalWaveArmed = false;
+            if (!finalBlow) finalBlow = gameObject.AddComponent<FinalBlowEffect>();
+            finalBlow.Play(enemy.FinalHitPoint);
+        }
 
         DashLog.Log($"EnemyDied {enemy.name} remain={alive.Count}");
     }

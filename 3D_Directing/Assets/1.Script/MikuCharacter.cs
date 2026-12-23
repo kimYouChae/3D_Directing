@@ -527,7 +527,7 @@ public class MikuCharacter : MonoBehaviour
 
         currentSkill = null;
 
-        Time.timeScale = 1f;               // 안전장치: UltTimeScale/히트스톱 잔여값 정리
+        FinalBlowClock.SetGameplayScale(1f);               // 안전장치: UltTimeScale/히트스톱 잔여값 정리
         playerState = PlayerState.Locomotion;
 
         DashLog.Log("UltEnd");
@@ -772,7 +772,7 @@ public class MikuCharacter : MonoBehaviour
 
     private void StartPerfectDodgeFX()
     {
-        Time.timeScale = perfectDodgeTimeCurve.Evaluate(0f);
+        FinalBlowClock.SetGameplayScale(perfectDodgeTimeCurve.Evaluate(0f));
         dodgeFXVolume.weight = perfectDodgeVolumeCurve.Evaluate(0f);
         nextAfterImageT = 0f;
     }
@@ -781,7 +781,7 @@ public class MikuCharacter : MonoBehaviour
     {
         // 슬로우: 진행도에 따라 timeScale 조절
         // 0이 되면 deltaTime도 0 -> t가 멈춰 회피가 안 끝나므로 하한 0.05
-        Time.timeScale = Mathf.Max(perfectDodgeTimeCurve.Evaluate(t), 0.05f);
+        FinalBlowClock.SetGameplayScale(Mathf.Max(perfectDodgeTimeCurve.Evaluate(t), 0.05f));
 
         // 화면 어두워짐: 같은 진행도로 Volume weight 조절
         dodgeFXVolume.weight = perfectDodgeVolumeCurve.Evaluate(t);
@@ -796,7 +796,7 @@ public class MikuCharacter : MonoBehaviour
 
     private void EndPerfectDodgeFX()
     {
-        Time.timeScale = 1f;
+        FinalBlowClock.SetGameplayScale(1f);
         dodgeFXVolume.weight = 0f;
     }
     #endregion
