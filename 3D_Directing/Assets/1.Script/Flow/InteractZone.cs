@@ -11,7 +11,14 @@ public class InteractZone : MonoBehaviour
 {
     [SerializeField] private InteractType type;
 
+    [SerializeField] private Canvas computerPrompt;
     private bool inside;
+
+    private void OnDisable()
+    {
+        inside = false;
+        if (computerPrompt) computerPrompt.enabled = false;
+    }
 
     private static MikuCharacter Miku => GameManager.Instance.Miku;
 
@@ -31,6 +38,8 @@ public class InteractZone : MonoBehaviour
 
     private void Update()
     {
+        if (computerPrompt)
+            computerPrompt.enabled = inside && Miku.IsInRoom && Miku.IsLocomotion && FlowManager.Instance.CanEnterComputer;
         Keyboard kb = Keyboard.current;
         if (kb == null || !kb.eKey.wasPressedThisFrame) return;
 

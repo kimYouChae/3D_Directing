@@ -27,6 +27,13 @@ public class MikuCharacter : MonoBehaviour
 
     [SerializeField, Min(1f)] private float maxHp = 100f;
     public float CurrentHp { get; private set; }
+    public float HealthFraction => CurrentHp / maxHp;
+    public float UltimateFraction => ultSkill == null ? 0f :
+        1f - Mathf.Clamp01(ultSkill.CooldownRemain / Mathf.Max(.001f, ultSkillData.Cooldown));
+    public bool UltimateAvailable => IsLocomotion && ultSkill != null && ultSkill.IsReady;
+    public bool SkillInputAvailable => CanUseSkill(out _);
+    public float SkillCooldownRemaining(int slot) =>
+        skills != null && slot < skills.Length ? skills[slot].CooldownRemain : float.PositiveInfinity;
 
     [SerializeField, Min(0f)] private float hitInvulnerability = 1f;
     private static readonly int HitStateId = Animator.StringToHash("Base Layer.Hit");

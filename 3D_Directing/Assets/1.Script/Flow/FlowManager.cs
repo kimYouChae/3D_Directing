@@ -20,6 +20,7 @@ public class FlowManager : Singleton<FlowManager>
     public event Action<Day> DayChanged;   // 아직 구독자 없음 (나중에 FieldState 밝기)
 
     private bool waitingDream;     // 컴퓨터 E를 받는 구간인지
+    public bool CanEnterComputer => waitingDream && !dreamRequested;
     private bool dreamRequested;
     private bool waitingReturn;    // 포탈 E를 받는 구간인지
     private bool returnRequested;
