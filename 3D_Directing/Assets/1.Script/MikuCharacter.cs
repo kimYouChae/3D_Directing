@@ -261,8 +261,12 @@ public class MikuCharacter : MonoBehaviour
                 break;
         }
 
-        float walkAmount = playerState == PlayerState.Locomotion ? movement.WalkAmount : 0f;
-        animator.SetFloat(WalkAmountId, walkAmount);
+        float walkAmount = playerState == PlayerState.Locomotion ? movement.GetLocomotionBlend(!IsInRoom) : 0f;
+        const float locomotionDampTime = 0.12f;
+        if (playerState == PlayerState.Locomotion)
+            animator.SetFloat(WalkAmountId, walkAmount, locomotionDampTime, Time.deltaTime);
+        else
+            animator.SetFloat(WalkAmountId, 0f);
         if (moveInput.sqrMagnitude > 0f && walkAmount > 0.01f && Time.timeScale > 0f)
         {
             if (Time.time >= nextFootstep)

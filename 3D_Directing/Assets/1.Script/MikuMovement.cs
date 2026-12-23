@@ -30,7 +30,13 @@ public class MikuMovement : MonoBehaviour
     private float speedChangerate = 10f; // 속도내기 <-> 감소하기 사이 비율
 
     private float moveSpeed = 2f;
-    public float WalkAmount => controller.isGrounded ? Mathf.Clamp01(Vector3.ProjectOnPlane(controller.velocity, Vector3.up).magnitude / moveSpeed) : 0f;
+    public float GetLocomotionBlend(bool allowRun)
+    {
+        if (!controller.isGrounded) return 0f;
+        float horizontalSpeed = Vector3.ProjectOnPlane(controller.velocity, Vector3.up).magnitude;
+        float walk = Mathf.Clamp01(horizontalSpeed / moveSpeed);
+        return allowRun ? walk + Mathf.InverseLerp(moveSpeed, sprintSpeed, horizontalSpeed) : walk;
+    }
     private float sprintSpeed = 5.3f;
 
     private float targetRotation = 0.0f;
