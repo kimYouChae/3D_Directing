@@ -37,6 +37,12 @@ public class MikuCharacter : MonoBehaviour
 
     [SerializeField, Min(0f)] private float hitInvulnerability = 1f;
     private static readonly int HitStateId = Animator.StringToHash("Base Layer.Hit");
+    private const float HitStunDuration = 0.5f;
+    private static readonly int HitRecoveredId = Animator.StringToHash("HitRecovered");
+    private const float HitDodgeBuffer = 0.12f;
+    private static readonly int LocomotionStateId = Animator.StringToHash("Base Layer.Idle_2");
+    private float hitRecoverAt;
+    private bool bufferedHitDodge;
     private float immuneUntil;
     private float nextFootstep;
     private bool blinkHidden;
@@ -83,7 +89,10 @@ public class MikuCharacter : MonoBehaviour
             animator.ResetTrigger(AttackParameter);
             animator.ResetTrigger("DashEnd");
             animator.SetInteger(SkillIndexParameter, 0);
+            hitRecoverAt = Time.time + HitStunDuration;
+            bufferedHitDodge = false;
             playerState = PlayerState.Hit;
+            animator.SetBool(HitRecoveredId, false);
             animator.Play(HitStateId, 0, 0f);
         }
         DashLog.Log($"MikuHit damage={damage} hp={CurrentHp}");
@@ -238,7 +247,13 @@ public class MikuCharacter : MonoBehaviour
     {
         float remaining = immuneUntil - Time.time;
         SetBlinkHidden(remaining > 0f && Mathf.FloorToInt((hitInvulnerability - remaining) / .1f) % 2 == 1);
-        if (playerState != PlayerState.Hit) ReadInput();
+        if (playerState == PlayerState.Hit && Time.time >= hitRecoverAt)
+        {
+            var state = animator.GetCurrentAnimatorStateInfo(0);
+            if (state.fullPathHash == HitStateId && state.normalizedTime >= 1f)
+                animator.SetBool(HitRecoveredId, true);
+        }
+        ReadInput();
 
         switch (playerState) 
         {
@@ -438,6 +453,27 @@ public class MikuCharacter : MonoBehaviour
         lookInput = mouse.delta.ReadValue();
 
         // 점프 ( 키가 눌린 첫 프레임만 )
+        if (playerState == PlayerState.Hit)
+        {
+            float remainingStun = hitRecoverAt - Time.time;
+            if (!IsInRoom && mouse.rightButton.wasPressedThisFrame && remainingStun <= HitDodgeBuffer)
+                bufferedHitDodge = true;
+
+            if (remainingStun > 0f) return;
+            if (!IsInRoom && bufferedHitDodge)
+            {
+                bufferedHitDodge = false;
+                StartDodge(CheckPerfectDodge());
+            }
+            else if (moveInput != Vector2.zero)
+            {
+                sprintInput = !IsInRoom && kb.leftShiftKey.isPressed;
+                playerState = PlayerState.Locomotion;
+                animator.CrossFadeInFixedTime(LocomotionStateId, 0.05f, 0);
+            }
+            return;
+        }
+
         if (kb.spaceKey.wasPressedThisFrame) jumpInput = true;
 
         // 달리기 ( 키가 눌려있는 모든 프레임 동안 )
