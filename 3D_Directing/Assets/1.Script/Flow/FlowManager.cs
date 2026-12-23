@@ -13,6 +13,17 @@ public class FlowManager : Singleton<FlowManager>
     [Header("===Day===")]
     [SerializeField] private DayData[] days;   // 순서 = Day enum (First, Second, Third), 개수 = 마지막 날
 
+    [Tooltip("Room clutter to hide at the end of each day, in day order.")]
+    [SerializeField] private GameObject[] roomClutterByDay;
+
+    public void ClearCompletedDayClutter()
+    {
+        for (int i = 0; i < roomClutterByDay.Length && i <= (int)CurrentDay; i++)
+        {
+            if (roomClutterByDay[i]) roomClutterByDay[i].SetActive(false);
+        }
+    }
+
     private static MikuCharacter Miku => GameManager.Instance.Miku;
     private static TimelineManager Timeline => TimelineManager.Instance;
 
