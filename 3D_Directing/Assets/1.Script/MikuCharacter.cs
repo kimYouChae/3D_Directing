@@ -38,6 +38,7 @@ public class MikuCharacter : MonoBehaviour
     [SerializeField, Min(0f)] private float hitInvulnerability = 1f;
     private static readonly int HitStateId = Animator.StringToHash("Base Layer.Hit");
     private float immuneUntil;
+    private float nextFootstep;
     private bool blinkHidden;
     private bool[] originalForceOff;
 
@@ -72,6 +73,7 @@ public class MikuCharacter : MonoBehaviour
         if (damage <= 0f || CurrentHp <= 0f || Time.time < immuneUntil) return;
         CurrentHp = Mathf.Max(0f, CurrentHp - damage);
         immuneUntil = Time.time + hitInvulnerability;
+        SoundManager.Instance.PlaySFX(SFXType.PlayerHit);
         SetBlinkHidden(false);
         if (playerState != PlayerState.Cutscene)
         {
@@ -261,6 +263,15 @@ public class MikuCharacter : MonoBehaviour
 
         float walkAmount = playerState == PlayerState.Locomotion ? movement.WalkAmount : 0f;
         animator.SetFloat(WalkAmountId, walkAmount);
+        if (moveInput.sqrMagnitude > 0f && walkAmount > 0.01f && Time.timeScale > 0f)
+        {
+            if (Time.time >= nextFootstep)
+            {
+                SoundManager.Instance.PlaySFX(SFXType.Footstep);
+                nextFootstep = Time.time + (sprintInput ? 0.30f : 0.48f);
+            }
+        }
+        else nextFootstep = 0f;
     }
     private void LateUpdate()
     {

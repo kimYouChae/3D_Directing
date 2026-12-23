@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 3bfdb97093204458a1f18a54a65e4530, type: 3}
+  m_Name: SoundLibrary
+  bgmEntries:
+  - type: 2
+    clip: {fileID: 8300000, guid: 5f4e7c03e8294771818e284b49082a86, type: 3}
+    volume: 0.35
+  - type: 3
+    clip: {fileID: 8300000, guid: 10ccba705c084dab94aedbad9f750613, type: 3}
+    volume: 0.35
+  - type: 5
+    clip: {fileID: 8300000, guid: 2bf38b863d2a4e9389fba7b37ee4363b, type: 3}
+    volume: 0.35
+  bgmFadeTime: 0.5
+  sfxEntries:
+  - type: 3
+    clip: {fileID: 8300000, guid: f9dea7142b27443c8846bfb41421f700, type: 3}
+    volume: 0.85
+    minInterval: 0.05
+  - type: 4
+    clip: {fileID: 8300000, guid: 1a71dd67661a4757a6aeed757aa85834, type: 3}
+    volume: 0.85
+    minInterval: 0.05
+  - type: 5
+    clip: {fileID: 8300000, guid: de711b0447284b0c8cf826755e6d0bda, type: 3}
+    volume: 0.85
+    minInterval: 0.05
+  - type: 6
+    clip: {fileID: 8300000, guid: f8d6abde82ef41fbab91aef37a008463, type: 3}
+    volume: 0.85
+    minInterval: 0.05
+  - type: 7
+    clip: {fileID: 8300000, guid: 9942d12db85940f58899a7975ee4cd57, type: 3}
+    volume: 0.85
+    minInterval: 0.05
+  - type: 8
+    clip: {fileID: 8300000, guid: cdd4ffbfd07a4f24a792e7661df694be, type: 3}
+    volume: 0.85
+    minInterval: 0.05
+  - type: 9
+    clip: {fileID: 8300000, guid: b3694cb2c06c47f5b418efca00ca93e3, type: 3}
+    volume: 0.85
+    minInterval: 0.05
+  - type: 10
+    clip: {fileID: 8300000, guid: a6a2274f61524c44a9846e9bba6a5171, type: 3}
+    volume: 0.85
+    minInterval: 0.05
+  - type: 11
+    clip: {fileID: 8300000, guid: cefa9f397d0b47dda7c176f4c3abce8f, type: 3}
+    volume: 0.85
+    minInterval: 0.05
+  sfxPoolSize: 8

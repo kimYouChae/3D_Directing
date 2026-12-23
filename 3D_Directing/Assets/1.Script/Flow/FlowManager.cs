@@ -47,6 +47,7 @@ public class FlowManager : Singleton<FlowManager>
 
         // Miku.Teleport(roomStart);
         yield return Timeline.Play(Timeline.Opening);
+        SoundManager.Instance.PlayBGM(BGMType.Room);
 
         for (int i = 0; i < days.Length; i++)
         {
@@ -82,6 +83,7 @@ public class FlowManager : Singleton<FlowManager>
         Miku.Teleport(fieldStart);
         Miku.IsInRoom = false;
         yield return new WaitForSecondsRealtime(3f);
+        SoundManager.Instance.PlayBGM(BGMType.Field);
         overlay.BeginIntro(CurrentDay);
         yield return Timeline.Play(timelines.Intro, overlay.SetIntroTime);
         overlay.Hide();
@@ -116,7 +118,9 @@ public class FlowManager : Singleton<FlowManager>
         field.Cleanup();
         Miku.IsInRoom = true;
         Miku.Teleport(roomStart);
+        SoundManager.Instance.StopBGM();
         yield return Timeline.PlayAll(timelines.End);
+        SoundManager.Instance.PlayBGM(BGMType.Room);
     }
 
     private IEnumerator WaitResult()

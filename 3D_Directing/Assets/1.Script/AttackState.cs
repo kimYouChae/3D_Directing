@@ -33,6 +33,7 @@ public class AttackState : StateMachineBehaviour
 
         // 새 공격 시작 -> 맞은 적 목록 초기화
         character.ClearHitEnemies();
+        SoundManager.Instance.PlaySFX(SFXType.SwordSwing);
 
         DashLog.Log($"AttackEnter step={step} remain={character.RemainDistance():F3}");
     }

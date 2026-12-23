@@ -152,6 +152,7 @@ public class Enemy : MonoBehaviour
     private void OpenPerfectWindow()
     {
         flashTime = Time.time;
+        SoundManager.Instance.PlaySFX(SFXType.DodgeWarning);
         if (eyeFlash) eyeFlash.PlayForDuration(perfectWindow);
         // DashLog.Log($"EnemyFlash {name}");
     }
@@ -503,6 +504,7 @@ public class Enemy : MonoBehaviour
         if (isDead) return;
 
         bool armor = IsSuperArmor;
+        if (damage > 0f) SoundManager.Instance.PlaySFX(armor ? SFXType.SuperArmorHit : SFXType.Hit);
         if (armor && damage > 0f)
         {
             Vector3 center = bodyCollider.bounds.center;

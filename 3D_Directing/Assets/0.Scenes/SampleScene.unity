@@ -17548,6 +17548,8 @@ PlayableDirector:
   m_DirectorUpdateMode: 1
   m_InitialTime: 0
   m_SceneBindings:
+  - key: {fileID: 870003300, guid: dd46a97b1d0a46e41ac415c99e722300, type: 2}
+    value: {fileID: 8826911036613585649}
   - key: {fileID: -4518418065470319467, guid: dd46a97b1d0a46e41ac415c99e722300, type: 2}
     value: {fileID: 680925062}
   - key: {fileID: -1978173917205977103, guid: dd46a97b1d0a46e41ac415c99e722300, type: 2}
@@ -18930,6 +18932,7 @@ GameObject:
   - component: {fileID: 869880893}
   - component: {fileID: 869880894}
   - component: {fileID: 869880895}
+  - component: {fileID: 870002018}
   m_Layer: 0
   m_Name: DayFlow
   m_TagString: Untagged
@@ -18969,6 +18972,8 @@ PlayableDirector:
   m_DirectorUpdateMode: 1
   m_InitialTime: 0
   m_SceneBindings:
+  - key: {fileID: 870002017, guid: 6d2fde5be23d19746bdbf0ab91dcaa63, type: 2}
+    value: {fileID: 870002018}
   - key: {fileID: -6382575970714951481, guid: 6d2fde5be23d19746bdbf0ab91dcaa63, type: 2}
     value: {fileID: 330585548}
   - key: {fileID: 1132236664356053030, guid: 6d2fde5be23d19746bdbf0ab91dcaa63, type: 2}
@@ -19145,7 +19150,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &880197271
 RectTransform:
   m_ObjectHideFlags: 0
@@ -23463,6 +23468,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1335095563}
   - component: {fileID: 1335095564}
+  - component: {fileID: 870002015}
+  - component: {fileID: 870002001}
   m_Layer: 0
   m_Name: OpeningDirector
   m_TagString: Untagged
@@ -23500,6 +23507,10 @@ PlayableDirector:
   m_DirectorUpdateMode: 1
   m_InitialTime: 0
   m_SceneBindings:
+  - key: {fileID: 870002014, guid: 0ee8e1125ef83dc47b900e3af290ae05, type: 2}
+    value: {fileID: 870002015}
+  - key: {fileID: 870002000, guid: 0ee8e1125ef83dc47b900e3af290ae05, type: 2}
+    value: {fileID: 870002001}
   - key: {fileID: 70042570673453774, guid: 0ee8e1125ef83dc47b900e3af290ae05, type: 2}
     value: {fileID: 330585548}
   - key: {fileID: 5651972738289759194, guid: 0ee8e1125ef83dc47b900e3af290ae05, type: 2}
@@ -41257,6 +41268,48 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4596153615102942160}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
+--- !u!82 &870002001
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 1335095562}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 24300002, guid: 30a0f9cd45d84c759b8290c497f8d605, type: 2}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Priority: 128
+  MinDistance: 1
+  MaxDistance: 500
+--- !u!82 &870002015
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 1335095562}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 24300002, guid: 30a0f9cd45d84c759b8290c497f8d605, type: 2}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Priority: 128
+  MinDistance: 1
+  MaxDistance: 500
+--- !u!82 &870002018
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 869880892}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 30a0f9cd45d84c759b8290c497f8d605, type: 2}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Priority: 128
+  MinDistance: 1
+  MaxDistance: 500
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

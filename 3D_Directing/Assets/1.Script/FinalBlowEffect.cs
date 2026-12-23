@@ -36,11 +36,20 @@ public sealed class FinalBlowEffect : MonoBehaviour
     IEnumerator Run()
     {
         float start = Time.unscaledTime;
+        bool playedClear = false;
         while (Time.unscaledTime - start < ClearCut.Duration)
         {
             float elapsed = Time.unscaledTime - start;
             float t = Mathf.Clamp01((elapsed - Hold) / SlowDuration);
-            if (elapsed >= .87f) Time.timeScale = .005f;
+            if (elapsed >= .87f)
+            {
+                Time.timeScale = .005f;
+                if (!playedClear)
+                {
+                    SoundManager.Instance.PlaySFX(SFXType.Clear);
+                    playedClear = true;
+                }
+            }
             else if (elapsed >= Hold + SlowDuration) Time.timeScale = Mathf.Lerp(.3f,.005f,(elapsed-Hold-SlowDuration)/(.87f-Hold-SlowDuration));
             else if (elapsed >= Hold) Time.timeScale = .3f;
             cut.Sample((float)cut.TimePosition);
