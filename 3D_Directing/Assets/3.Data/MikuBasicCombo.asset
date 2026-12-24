@@ -28,23 +28,23 @@ MonoBehaviour:
     hitEnd: 0.7
     comboInputStart: 0.35
     comboTransition: 0.8
-    hitStopSeconds: 0.25
+    hitStopSeconds: 2
     hitStopTimeScale: 0.15
     recoil:
       distanceMeters: 0.22
       outSeconds: 0.05
       returnSeconds: 0.13
-  thirdHitSplitReturnFraction: 0.09
-  thirdHitDarkness: 0.5
-  thirdHitBrightenStart: 0.06
   third:
     hitStart: 0.2
     hitEnd: 0.7
     comboInputStart: 0.8
     comboTransition: 0.8
-    hitStopSeconds: 0.5
+    hitStopSeconds: 0.7
     hitStopTimeScale: 0.15
     recoil:
       distanceMeters: 0.3
       outSeconds: 0.12
       returnSeconds: 0.13
+  thirdHitBrightenStart: 0.1
+  thirdHitDarkness: 0.7
+  thirdHitSplitReturnFraction: 0.15
