@@ -377,7 +377,10 @@ public class MikuCharacter : MonoBehaviour
         hitEnemies.Clear();
     }
 
-    public void CheckHit(AttackStep stemp) 
+    [SerializeField] private MikuBasicCombo basicCombo;
+    public MikuBasicCombo BasicCombo => basicCombo;
+
+    public void CheckHit(AttackStep step, MikuBasicCombo.Hit settings)
     {
         // 판정 중인 프레임 = 휘두르는 중 (무기 궤적용)
         hitFeedback.MarkSwing();
@@ -402,17 +405,17 @@ public class MikuCharacter : MonoBehaviour
             Vector3 blade = p2 - p1;
             float alongBlade = Mathf.Clamp01(Vector3.Dot(hit.bounds.center - p1, blade) / Mathf.Max(blade.sqrMagnitude, .000001f));
             Vector3 swing = weapon.SwingDirection(alongBlade);
-            if (stemp == AttackStep.First && Camera.main is Camera camera)
+            if (step == AttackStep.First && Camera.main is Camera camera)
             {
                 // The opening cut reads from lower left to upper right in the combat view.
                 swing = (camera.transform.right + camera.transform.up).normalized;
             }
-            enemy.TakeDamage(normalAttackDamage, p1 + blade * alongBlade, swing, hitFeedback, stemp);
+            enemy.TakeDamage(normalAttackDamage, p1 + blade * alongBlade, swing, hitFeedback, settings.recoil);
             newHits.Add(enemy);
         }
 
         // 여러 명이 맞아도 연출 호출은 한 번
-        if (newHits.Count > 0) hitFeedback.PlayAttackHit(stemp, newHits);
+        if (newHits.Count > 0) hitFeedback.PlayAttackHit(step, newHits, settings.hitStopSeconds, basicCombo.HitStopTimeScale);
     }
 
     public void IdleState() 

@@ -7,13 +7,8 @@ using UnityEngine;
 // 스킬 이펙트 값은 각 스킬 SO에 있다
 public class HitFeedback : MonoBehaviour
 {
-    [Header("===HitStop===")]
     // 스킬은 이 값을 안 쓰고 자기 SO의 hitStopDuration / hitStopTimeScale을 넘김
     // (얼마나 오래·얼마나 느리게 모두 호출한 쪽이 정함)
-    [SerializeField, Min(0f)] private float firstHitStopDuration = 0.03f;
-    [SerializeField, Min(0f)] private float secondHitStopDuration = 0.1f;
-    [SerializeField, Min(0f)] private float thirdHitStopDuration = 0.2f;
-    [SerializeField] private float attackHitStopTimeScale;  // 기본 공격 멈춘 동안 timeScale (0이면 완전 정지)
     private bool isHitStop;
     private float hitStopEndTime;   // 끝나는 시각 (unscaledTime)
 
@@ -62,16 +57,8 @@ public class HitFeedback : MonoBehaviour
     }
 
     // 기본 공격이 이번 프레임에 새로 맞힌 적이 있을 때 (여러 명이어도 한 번)
-    public void PlayAttackHit(AttackStep step, List<Enemy> newHits)
+    public void PlayAttackHit(AttackStep step, List<Enemy> newHits, float duration, float attackHitStopTimeScale)
     {
-        // 기본 공격은 SO가 없어서 Inspector 값 사용 (0이면 히트스톱 없음, 스킬과 같은 규칙)
-        float duration = step switch
-        {
-            AttackStep.First => firstHitStopDuration,
-            AttackStep.Second => secondHitStopDuration,
-            AttackStep.Third => thirdHitStopDuration,
-            _ => 0f
-        };
         if (duration > 0f) StartHitStop(duration, attackHitStopTimeScale);
 
         // 1타 1개, 2타 2개, 3타 3개

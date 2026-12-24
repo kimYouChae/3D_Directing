@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e84c061f4c214bc78983220cadb26e66, type: 3}
+  m_Name: MikuBasicCombo
+  m_EditorClassIdentifier:
+  hitStopTimeScale: 0
+  first:
+    hitStart: 0.2
+    hitEnd: 0.7
+    comboInputStart: 0.35
+    comboTransition: 0.8
+    hitStopSeconds: 0.03
+    recoil:
+      distanceMeters: 0.15
+      outSeconds: 0.05
+      returnSeconds: 0.13
+  second:
+    hitStart: 0.2
+    hitEnd: 0.7
+    comboInputStart: 0.35
+    comboTransition: 0.8
+    hitStopSeconds: 0.10
+    recoil:
+      distanceMeters: 0.22
+      outSeconds: 0.05
+      returnSeconds: 0.13
+  third:
+    hitStart: 0.2
+    hitEnd: 0.7
+    comboInputStart: 0.80
+    comboTransition: 0.8
+    hitStopSeconds: 0.20
+    recoil:
+      distanceMeters: 0.30
+      outSeconds: 0.12
+      returnSeconds: 0.13

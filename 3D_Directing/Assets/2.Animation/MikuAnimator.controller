@@ -12,10 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0032b9b5bcf978543ac6ca7907735948, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  comboWindow: 0.35
-  changeState: 0.8
-  hitTiming: 0.2
-  hitTimingEnd: 0.7
   step: 1
 --- !u!1102 &-9074572488196685498
 AnimatorState:
@@ -413,10 +409,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0032b9b5bcf978543ac6ca7907735948, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  comboWindow: 0.35
-  changeState: 0.8
-  hitTiming: 0.2
-  hitTimingEnd: 0.7
   step: 0
 --- !u!1101 &-3388003421334564203
 AnimatorStateTransition:
@@ -586,10 +578,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0032b9b5bcf978543ac6ca7907735948, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  comboWindow: 0.8
-  changeState: 0.8
-  hitTiming: 0.2
-  hitTimingEnd: 0.7
   step: 2
 --- !u!1101 &692522679160314780
 AnimatorStateTransition:

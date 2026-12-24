@@ -8,11 +8,8 @@ public class AttackState : StateMachineBehaviour
     /// ex) 스킬1 ,2는 true / 스킬 3은 false
     /// </summary>
 
-    [Range(0f, 1f)] public float comboWindow = 0.5f; // 콤보 입력이 가능한 진행률
-    [Range(0f, 1f)] public float changeState = 0.8f; // 다음 Attack으로 넘어가는 진행률 
-    [Range(0f, 1f)] public float hitTiming = 0.2f; // hit 시작하는 진행률 
-    [Range(0f, 1f)] public float hitTimingEnd = 0.7f; // hit 끝내는 진행률
     public AttackStep step;
+    private MikuBasicCombo.Hit hit;
 
     private MikuCharacter character;
     private bool isWindowOpen;  // 입력 받을 수 있는 구간이 열려있는지 
@@ -22,6 +19,7 @@ public class AttackState : StateMachineBehaviour
     override public void OnStateEnter(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
     {
         character = animator.GetComponent<MikuCharacter>();
+        hit = character.BasicCombo.GetHit(step);
 
         character.IsWindowOpen = false;
         character.ComboQueue = false;
@@ -44,16 +42,16 @@ public class AttackState : StateMachineBehaviour
         var t = stateInfo.normalizedTime;
 
         // hit 구간 안에 있으면 매 프레임 판정 (중복은 HashSet이 걸러줌)
-        if (t >= hitTiming && t <= hitTimingEnd)
-            character.CheckHit(step);
+        if (t >= hit.hitStart && t <= hit.hitEnd)
+            character.CheckHit(step, hit);
 
-        if (t > comboWindow && !isWindowOpen) 
+        if (t > hit.comboInputStart && !isWindowOpen)
         {
             character.IsWindowOpen = true;
             isWindowOpen = true;
         }
 
-        if (!doCombo && t > changeState && character.ComboQueue)
+        if (!doCombo && t > hit.comboTransition && character.ComboQueue)
         {
             character.DoCombo();
             doCombo = true;

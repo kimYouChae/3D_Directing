@@ -59,12 +59,10 @@ public class Enemy : MonoBehaviour
     [Header("Hit Recoil")]
     [SerializeField, Min(0f)] private float recoilDistance = .12f;
     [SerializeField, Min(0f)] private float recoilDelay = .3f;
-    [SerializeField, Min(0f)] private float dummyFirstRecoil = .15f;
-    [SerializeField, Min(0f)] private float dummySecondRecoil = .22f;
-    [SerializeField, Min(0f)] private float dummyThirdRecoil = .30f;
     private const float DefaultRecoilOutTime = .05f;
     private float recoilOutTime;
-    private const float RecoilReturnTime = .13f;
+    private float recoilReturnTime;
+    private const float DefaultRecoilReturnTime = .13f;
     private Transform visualRig;
     private Vector3 rigPositionBeforeRecoil;
     private Vector3 recoilOffset, recoilStart, recoilPeak;
@@ -198,21 +196,16 @@ public class Enemy : MonoBehaviour
         DashLog.Log($"Launch {name} height={height} duration={duration}");
     }
 
-    private void BeginHitRecoil(HitFeedback hitStop, AttackStep? step)
+    private void BeginHitRecoil(HitFeedback hitStop, MikuBasicCombo.Recoil? recoil)
     {
-        float distance = trainingDummy ? (step switch
-        {
-            AttackStep.First => dummyFirstRecoil,
-            AttackStep.Second => dummySecondRecoil,
-            AttackStep.Third => dummyThirdRecoil,
-            _ => recoilDistance
-        }) : recoilDistance;
+        float distance = recoil?.distanceMeters ?? recoilDistance;
         if ((recoiling && !hitStop) || !visualRig || distance <= 0f) return;
 
         Vector3 away = Vector3.ProjectOnPlane(transform.position - target.position, Vector3.up);
         if (away.sqrMagnitude < .0001f) away = -transform.forward;
         recoilStart = recoilOffset;
-        recoilOutTime = trainingDummy && step == AttackStep.Third ? .12f : DefaultRecoilOutTime;
+        recoilOutTime = recoil?.outSeconds ?? DefaultRecoilOutTime;
+        recoilReturnTime = recoil?.returnSeconds ?? DefaultRecoilReturnTime;
         recoilPeak = away.normalized * distance;
         recoilHitStop = hitStop;
         recoilStartsAt = Time.time + (hitStop ? 0f : recoilDelay);
@@ -242,7 +235,7 @@ public class Enemy : MonoBehaviour
         }
         float recoilTime = Time.time - recoilStartsAt;
         if (recoilTime < 0f) return;
-        if (recoilTime >= recoilOutTime + RecoilReturnTime)
+        if (recoilTime >= recoilOutTime + recoilReturnTime)
         {
             recoilOffset = Vector3.zero;
             recoiling = false;
@@ -251,7 +244,7 @@ public class Enemy : MonoBehaviour
 
         recoilOffset = recoilTime < recoilOutTime
             ? Vector3.Lerp(recoilStart, recoilPeak, RecoilProgress(recoilTime / recoilOutTime))
-            : recoilPeak * (1f - RecoilProgress((recoilTime - recoilOutTime) / RecoilReturnTime));
+            : recoilPeak * (1f - RecoilProgress((recoilTime - recoilOutTime) / recoilReturnTime));
         rigPositionBeforeRecoil = visualRig.localPosition;
         visualRig.position += recoilOffset;
         offsetApplied = true;
@@ -545,7 +538,7 @@ public class Enemy : MonoBehaviour
 
     private WhiteSlashFlash slashFlash;
 
-    public void TakeDamage(float damage, Vector3 hitOrigin, Vector3 swingDirection = default, HitFeedback hitStop = null, AttackStep? step = null)
+    public void TakeDamage(float damage, Vector3 hitOrigin, Vector3 swingDirection = default, HitFeedback hitStop = null, MikuBasicCombo.Recoil? recoil = null)
     {
         // 죽은 뒤(Die 애니 중) 장판·마법에 또 맞는 것 무시
         if (isDead) return;
@@ -572,7 +565,7 @@ public class Enemy : MonoBehaviour
             if (!slashFlash) slashFlash = WhiteSlashFlash.Create(transform);
             slashFlash.Play(hitOrigin, swingDirection, bodyCollider);
         }
-        if (damage > 0f) BeginHitRecoil(armor ? null : hitStop, step);
+        if (damage > 0f) BeginHitRecoil(armor ? null : hitStop, recoil);
         if (!trainingDummy) hp -= damage;
 
         // hp가 0 이하 -> Die 애니, Destroy는 애니 끝(OnDieEnd)

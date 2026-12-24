@@ -32187,6 +32187,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerState: 0
+  basicCombo: {fileID: 11400000, guid: 17092e652d524c559f7efc2c50aa8502, type: 2}
   normalAttackDamage: 20
   maxHp: 100
   hitInvulnerability: 1
@@ -33957,6 +33958,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerState: 0
+  basicCombo: {fileID: 11400000, guid: 17092e652d524c559f7efc2c50aa8502, type: 2}
   normalAttackDamage: 20
   maxHp: 100
   hitInvulnerability: 1
@@ -38530,10 +38532,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d711da3f670cd714fb1fa93623090640, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  firstHitStopDuration: 0.03
-  secondHitStopDuration: 0.1
-  thirdHitStopDuration: 0.2
-  attackHitStopTimeScale: 0
   hitImpulse: {fileID: 355492682438107624}
   attackHitEffect:
     prefab: {fileID: 3153472991145048103, guid: 3407e378c048bb5438424b28c7740b48, type: 3}
@@ -39205,10 +39203,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d711da3f670cd714fb1fa93623090640, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  firstHitStopDuration: 0.03
-  secondHitStopDuration: 0.1
-  thirdHitStopDuration: 0.2
-  attackHitStopTimeScale: 0
   hitImpulse: {fileID: 4134430210438752055}
   attackHitEffect:
     prefab: {fileID: 3153472991145048103, guid: 3407e378c048bb5438424b28c7740b48, type: 3}
