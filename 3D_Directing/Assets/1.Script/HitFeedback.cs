@@ -10,6 +10,19 @@ public class HitFeedback : MonoBehaviour
 {
     // 스킬은 이 값을 안 쓰고 자기 SO의 hitStopDuration / hitStopTimeScale을 넘김
     // (얼마나 오래·얼마나 느리게 모두 호출한 쪽이 정함)
+    public bool SecondHitWindow { get; private set; }
+    public enum Followup { None, Uppercut, ThirdAttack }
+    private float choiceDuration;
+    public float ChoiceRemaining => SecondHitWindow
+        ? Mathf.Clamp01((hitStopEndTime - Time.unscaledTime) / choiceDuration) : 0f;
+
+    public void SelectFollowup(Followup choice)
+    {
+        if (!SecondHitWindow || Time.unscaledTime >= hitStopEndTime) return;
+        EndHitStop();
+        owner.ResolveSecondHit(choice);
+    }
+
     private bool finisher;
     private float finisherDuration;
     private Image impactShade;
@@ -65,7 +78,11 @@ public class HitFeedback : MonoBehaviour
     {
         if (duration > 0f && !FinalBlowClock.Active && !owner.IsPerfectDodge)
         {
+
             StartHitStop(duration, attackHitStopTimeScale);
+            SecondHitWindow = step == AttackStep.Second;
+
+            choiceDuration = duration;
             if (step == AttackStep.Third)
             {
                 finisher = true;
@@ -94,23 +111,18 @@ public class HitFeedback : MonoBehaviour
         toPlayer.y = 0;
         if (toPlayer.sqrMagnitude < 0.0001f) toPlayer = -transform.forward;
         var camera = Camera.main;
-        Vector3 facing = camera ? camera.transform.position - enemy.BodyPosition : toPlayer;
+        Vector3 observer = camera ? camera.transform.position : transform.position;
+        Vector3 center = enemy.GetAttackEffectPoint(observer);
+        Vector3 facing = observer - center;
         Quaternion look = Quaternion.LookRotation(facing.sqrMagnitude > .0001f ? facing : transform.forward);
-        Vector3 center = enemy.BodyPosition + look * Vector3.forward * .18f;
+
 
         for (int i = 0; i < count; i++)
         {
             // 가운데 기준 대칭: 3개면 -spread, 0, +spread
             float angle = (i - (count - 1) * 0.5f) * attackEffectSpreadAngle;
-            var effect = attackHitEffect.Spawn(center + look * Vector3.right * ((i - (count - 1) * .5f) * .14f), look * Quaternion.Euler(0f, 0f, angle));
-            if (finisher && effect)
-            {
-                foreach (var particles in effect.GetComponentsInChildren<ParticleSystem>(true))
-                {
-                    var main = particles.main;
-                    main.useUnscaledTime = true;
-                }
-            }
+            attackHitEffect.Spawn(center + look * Vector3.right * ((i - (count - 1) * .5f) * .14f), look * Quaternion.Euler(0f, 0f, angle));
+
         }
     }
 
@@ -123,6 +135,8 @@ public class HitFeedback : MonoBehaviour
         if (FinalBlowClock.Active || owner.IsPerfectDodge) return;
 
         ClearFinisher();
+        SecondHitWindow = false;
+
         isHitStop = true;
         hitStopEndTime = Time.unscaledTime + duration;
         FinalBlowClock.SetGameplayScale(timeScale);
@@ -134,7 +148,14 @@ public class HitFeedback : MonoBehaviour
     {
         if (!isHitStop) return;
         float remaining = hitStopEndTime - Time.unscaledTime;
-        if (remaining <= 0f) { EndHitStop(); return; }
+        if (remaining <= 0f)
+        {
+            bool resolve = SecondHitWindow;
+
+            EndHitStop();
+            if (resolve) owner.ResolveSecondHit(Followup.None);
+            return;
+        }
         if (!finisher) return;
         if (FinalBlowClock.Active || owner.IsPerfectDodge) { EndHitStop(); return; }
         float progress = 1f - remaining / finisherDuration;
@@ -151,6 +172,8 @@ public class HitFeedback : MonoBehaviour
         if (!isHitStop) return;
 
         ClearFinisher();
+        SecondHitWindow = false;
+
         isHitStop = false;
         FinalBlowClock.SetGameplayScale(1f);
 

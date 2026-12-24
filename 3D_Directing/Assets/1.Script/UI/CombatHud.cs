@@ -15,7 +15,9 @@ public sealed class CombatHud : MonoBehaviour
     private static readonly Color Unavailable = new Color32(137, 151, 164, 255);
     private readonly int[] lastSeconds = { -1, -1, -1 };
 
-    private Text hitLabel;
+    private Text hitLabel, uppercutOption, attackOption;
+    private GameObject choicePanel;
+    private RectTransform timerFill;
     private static readonly string[] HitLabels = { "", "1타", "2타", "3타" };
 
     private void Start()
@@ -30,6 +32,42 @@ public sealed class CombatHud : MonoBehaviour
         hitLabel.alignment = TextAnchor.MiddleCenter;
         hitLabel.raycastTarget = false;
         hitLabel.gameObject.AddComponent<Shadow>();
+
+        var panel = new GameObject("Second Hit Options", typeof(RectTransform), typeof(Image));
+        choicePanel = panel;
+        var root = (RectTransform)panel.transform;
+        root.SetParent(hud.transform, false);
+        root.anchorMin = root.anchorMax = new Vector2(.5f, .24f);
+        root.sizeDelta = new Vector2(410, 52);
+        var background = panel.GetComponent<Image>();
+        background.color = new Color(.03f, .07f, .10f, .9f);
+        background.raycastTarget = false;
+        uppercutOption = MakeOption(root, .25f, "[2] 어퍼컷");
+        attackOption = MakeOption(root, .75f, "[좌클릭] 3타");
+        var bar = new GameObject("Time Remaining", typeof(RectTransform), typeof(Image));
+        timerFill = (RectTransform)bar.transform;
+        timerFill.SetParent(root, false);
+        timerFill.anchorMin = Vector2.zero;
+        timerFill.anchorMax = Vector2.right;
+        timerFill.pivot = Vector2.zero;
+        timerFill.sizeDelta = new Vector2(0, 4);
+        bar.GetComponent<Image>().color = Ready;
+        bar.GetComponent<Image>().raycastTarget = false;
+        panel.SetActive(false);
+    }
+
+    private Text MakeOption(RectTransform root, float x, string caption)
+    {
+        var label = new GameObject(caption, typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+        label.rectTransform.SetParent(root, false);
+        label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(x, .5f);
+        label.rectTransform.sizeDelta = new Vector2(202, 44);
+        label.font = hitLabel.font;
+        label.fontSize = 22;
+        label.alignment = TextAnchor.MiddleCenter;
+        label.raycastTarget = false;
+        label.text = caption;
+        return label;
     }
 
     private void LateUpdate()
@@ -38,6 +76,15 @@ public sealed class CombatHud : MonoBehaviour
         if (!hud.enabled) return;
 
         var feedback = player.HitFeedback;
+        bool choosing = feedback.SecondHitWindow && player.playerState == PlayerState.Attacking;
+        if (choicePanel.activeSelf != choosing) choicePanel.SetActive(choosing);
+        if (choosing)
+        {
+            timerFill.anchorMax = new Vector2(feedback.ChoiceRemaining, 0);
+            uppercutOption.text = player.UppercutReady ? "[2] 어퍼컷" : "[2] 재사용 대기";
+            uppercutOption.color = player.UppercutReady ? Color.white : Unavailable;
+            attackOption.color = Color.white;
+        }
         hitLabel.enabled = feedback.LastHitNumber > 0 && Time.unscaledTime - feedback.LastAttackHitAt < .85f;
         if (hitLabel.enabled)
         {

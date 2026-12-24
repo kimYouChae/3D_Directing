@@ -353,6 +353,7 @@ public class MikuCharacter : MonoBehaviour
 
     public void DoCombo() 
     {
+        if (hitFeedback.SecondHitWindow) return;
         // 스킬로 캔슬된 뒤에는 콤보로 끼어들지 않음
         if (playerState == PlayerState.Skill) return;
 
@@ -476,6 +477,15 @@ public class MikuCharacter : MonoBehaviour
                 playerState = PlayerState.Locomotion;
                 animator.CrossFadeInFixedTime(LocomotionStateId, 0.05f, 0);
             }
+            return;
+        }
+
+        if (hitFeedback.SecondHitWindow && playerState == PlayerState.Attacking)
+        {
+            if (kb.digit2Key.wasPressedThisFrame && UppercutReady)
+                hitFeedback.SelectFollowup(HitFeedback.Followup.Uppercut);
+            else if (mouse.leftButton.wasPressedThisFrame)
+                hitFeedback.SelectFollowup(HitFeedback.Followup.ThirdAttack);
             return;
         }
 
@@ -655,6 +665,28 @@ public class MikuCharacter : MonoBehaviour
         }
     }
 
+    public bool UppercutReady => skills != null && skills.Length > 1 &&
+        skills[1] is UppercutSkill && skills[1].IsReady;
+
+    public void ResolveSecondHit(HitFeedback.Followup choice)
+    {
+        if (!isActiveAndEnabled || IsInRoom || FinalBlowClock.Active ||
+            playerState != PlayerState.Attacking) return;
+
+        animator.ResetTrigger(AttackParameter);
+        comboQueue = isWindowOpen = false;
+        if (choice == HitFeedback.Followup.Uppercut && UppercutReady)
+            BeginSkill(1, skills[1], false);
+        else if (choice == HitFeedback.Followup.ThirdAttack)
+            animator.Play("Base Layer.Attack_3", 0, 0f);
+        else
+        {
+            isPlayingAttack = isApproaching = false;
+            IdleState();
+            animator.CrossFadeInFixedTime(LocomotionStateId, .05f, 0);
+        }
+    }
+
     private void TryUseSkill(int index)
     {
         // 키는 3개인데 데이터가 덜 들어간 경우
@@ -674,6 +706,11 @@ public class MikuCharacter : MonoBehaviour
             return;
         }
 
+        BeginSkill(index, skill, true);
+    }
+
+    private void BeginSkill(int index, ISkill skill, bool allowApproach)
+    {
         PlayerState from = playerState;
 
         // 일반 회피를 캔슬 -> 상태가 Skill로 바뀌어 TickDodge가 더 이상 안 불림 (이동은 여기서 멈춤)
@@ -696,7 +733,7 @@ public class MikuCharacter : MonoBehaviour
         // 흡착: 타깃이 dashThreshold보다 멀면 Dash 상태를 거쳐 스킬로
         // (Dash 상태의 DashEnd 전환이 SkillIndex로 분기)
         bool dash = false;
-        if (skill.UseDash)
+        if (allowApproach && skill.UseDash)
         {
             targetTransform = FindTarget();
             if (targetTransform != null) dash = PrepareApproach();
