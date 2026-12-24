@@ -30,6 +30,9 @@ public class HitFeedback : MonoBehaviour
 
     private MikuCharacter owner;
 
+    public int LastHitNumber { get; private set; }
+    public float LastAttackHitAt { get; private set; }
+
     public bool IsHitStop => isHitStop;
 
     private void Start()
@@ -73,6 +76,8 @@ public class HitFeedback : MonoBehaviour
 
         // 1타 1개, 2타 2개, 3타 3개
         int count = (int)step + 1;
+        LastHitNumber = count;
+        LastAttackHitAt = Time.unscaledTime;
         foreach (Enemy enemy in newHits)
             SpawnAttackEffects(enemy, count);
 
@@ -86,13 +91,16 @@ public class HitFeedback : MonoBehaviour
         Vector3 toPlayer = transform.position - enemy.transform.position;
         toPlayer.y = 0;
         if (toPlayer.sqrMagnitude < 0.0001f) toPlayer = -transform.forward;
-        Quaternion look = Quaternion.LookRotation(toPlayer);
+        var camera = Camera.main;
+        Vector3 facing = camera ? camera.transform.position - enemy.BodyPosition : toPlayer;
+        Quaternion look = Quaternion.LookRotation(facing.sqrMagnitude > .0001f ? facing : transform.forward);
+        Vector3 center = enemy.BodyPosition + look * Vector3.forward * .18f;
 
         for (int i = 0; i < count; i++)
         {
             // 가운데 기준 대칭: 3개면 -spread, 0, +spread
             float angle = (i - (count - 1) * 0.5f) * attackEffectSpreadAngle;
-            attackHitEffect.Spawn(enemy.BodyPosition, look * Quaternion.Euler(0f, 0f, angle));
+            attackHitEffect.Spawn(center + look * Vector3.right * ((i - (count - 1) * .5f) * .14f), look * Quaternion.Euler(0f, 0f, angle));
         }
     }
 

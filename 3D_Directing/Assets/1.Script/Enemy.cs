@@ -6,6 +6,8 @@ public class Enemy : MonoBehaviour
 {
     [SerializeField] private EnemyData data;   // 수치 (hp, 속도, 공격 쿨타임, 슈퍼아머 구간)
 
+    [SerializeField] private bool trainingDummy;
+
     private float hp;   // 현재 HP (Start에서 data.MaxHp로 채움)
 
     // 공용 Animator 파라미터 (전부 Trigger)
@@ -57,7 +59,11 @@ public class Enemy : MonoBehaviour
     [Header("Hit Recoil")]
     [SerializeField, Min(0f)] private float recoilDistance = .12f;
     [SerializeField, Min(0f)] private float recoilDelay = .3f;
-    private const float RecoilOutTime = .05f;
+    [SerializeField, Min(0f)] private float dummyFirstRecoil = .15f;
+    [SerializeField, Min(0f)] private float dummySecondRecoil = .22f;
+    [SerializeField, Min(0f)] private float dummyThirdRecoil = .30f;
+    private const float DefaultRecoilOutTime = .05f;
+    private float recoilOutTime;
     private const float RecoilReturnTime = .13f;
     private Transform visualRig;
     private Vector3 rigPositionBeforeRecoil;
@@ -92,7 +98,7 @@ public class Enemy : MonoBehaviour
 
     private void Start()
     {
-        if (eyeFlashPrefab && eyeFlashAnchor)
+        if (!trainingDummy && eyeFlashPrefab && eyeFlashAnchor)
             eyeFlash = Instantiate(eyeFlashPrefab, eyeFlashAnchor, false);
         nextFlashTime = Time.time + flashInterval;
         bodyCollider = GetComponentInChildren<Collider>();
@@ -119,6 +125,15 @@ public class Enemy : MonoBehaviour
         }
 
         // 생성되자마자 플레이어 쪽으로 몸을 돌리고 Walk
+        if (trainingDummy)
+        {
+            StopAgent();
+            agent.updatePosition = false;
+            visualRig = transform;
+            SetAnim(IdleHash);
+            state = EnemyState.Idle;
+            return;
+        }
         LookAtTarget();
         SetAnim(WalkHash);
         state = EnemyState.Walk;
@@ -130,6 +145,7 @@ public class Enemy : MonoBehaviour
         RestoreRigPose();
         if (flashTime != float.NegativeInfinity && !IsPerfectWindowOpen) ConsumePerfectWindow();
         TickStatus();
+        if (trainingDummy) return;
         if (IsFrozen)
         {
             nextFlashTime += Time.deltaTime;   // 얼어 있는 동안 깜빡임 타이머 정지 (풀린 뒤 몰아서 깜빡이는 것 방지)
@@ -170,6 +186,7 @@ public class Enemy : MonoBehaviour
     // 띄우기: height까지 올라갔다가 duration 뒤 원래 높이로 (포물선)
     public void Launch(float height, float duration)
     {
+        if (trainingDummy) return;
         // 떠 있는 중에 다시 맞으면 원래 바닥 높이 기준으로 다시 띄움
         if (!isLaunched) launchBaseY = transform.position.y;
 
@@ -181,17 +198,31 @@ public class Enemy : MonoBehaviour
         DashLog.Log($"Launch {name} height={height} duration={duration}");
     }
 
-    private void BeginHitRecoil(HitFeedback hitStop)
+    private void BeginHitRecoil(HitFeedback hitStop, AttackStep? step)
     {
-        if ((recoiling && !hitStop) || !visualRig || recoilDistance <= 0f) return;
+        float distance = trainingDummy ? (step switch
+        {
+            AttackStep.First => dummyFirstRecoil,
+            AttackStep.Second => dummySecondRecoil,
+            AttackStep.Third => dummyThirdRecoil,
+            _ => recoilDistance
+        }) : recoilDistance;
+        if ((recoiling && !hitStop) || !visualRig || distance <= 0f) return;
 
         Vector3 away = Vector3.ProjectOnPlane(transform.position - target.position, Vector3.up);
         if (away.sqrMagnitude < .0001f) away = -transform.forward;
         recoilStart = recoilOffset;
-        recoilPeak = away.normalized * recoilDistance;
+        recoilOutTime = trainingDummy && step == AttackStep.Third ? .12f : DefaultRecoilOutTime;
+        recoilPeak = away.normalized * distance;
         recoilHitStop = hitStop;
         recoilStartsAt = Time.time + (hitStop ? 0f : recoilDelay);
         recoiling = true;
+    }
+
+    private float RecoilProgress(float t)
+    {
+        if (!trainingDummy) return Mathf.SmoothStep(0f, 1f, t);
+        return t < .5f ? 4f * t * t * t : 1f - 4f * (1f - t) * (1f - t) * (1f - t);
     }
 
     private void LateUpdate()
@@ -211,16 +242,16 @@ public class Enemy : MonoBehaviour
         }
         float recoilTime = Time.time - recoilStartsAt;
         if (recoilTime < 0f) return;
-        if (recoilTime >= RecoilOutTime + RecoilReturnTime)
+        if (recoilTime >= recoilOutTime + RecoilReturnTime)
         {
             recoilOffset = Vector3.zero;
             recoiling = false;
             return;
         }
 
-        recoilOffset = recoilTime < RecoilOutTime
-            ? Vector3.Lerp(recoilStart, recoilPeak, Mathf.SmoothStep(0f, 1f, recoilTime / RecoilOutTime))
-            : recoilPeak * (1f - Mathf.SmoothStep(0f, 1f, (recoilTime - RecoilOutTime) / RecoilReturnTime));
+        recoilOffset = recoilTime < recoilOutTime
+            ? Vector3.Lerp(recoilStart, recoilPeak, RecoilProgress(recoilTime / recoilOutTime))
+            : recoilPeak * (1f - RecoilProgress((recoilTime - recoilOutTime) / RecoilReturnTime));
         rigPositionBeforeRecoil = visualRig.localPosition;
         visualRig.position += recoilOffset;
         offsetApplied = true;
@@ -264,6 +295,7 @@ public class Enemy : MonoBehaviour
     // 밀어내기: dir 방향으로 distance만큼 duration 동안 (처음 빠르고 끝에 느려짐)
     public void Knockback(Vector3 dir, float distance, float duration)
     {
+        if (trainingDummy) return;
         dir.y = 0;
 
         isKnockback = true;
@@ -492,7 +524,7 @@ public class Enemy : MonoBehaviour
     public void OnHitEnd()
     {
         if (state != EnemyState.Hit) return;
-        bool inRange = FlatDistanceToTarget() <= data.AttackRange;
+        bool inRange = trainingDummy || FlatDistanceToTarget() <= data.AttackRange;
         state = inRange ? EnemyState.Idle : EnemyState.Walk;
         animator.CrossFadeInFixedTime(inRange ? IdleStateHash : WalkStateHash, .05f, 0);
         DashLog.Log($"EnemyHitEnd {name}");
@@ -513,7 +545,7 @@ public class Enemy : MonoBehaviour
 
     private WhiteSlashFlash slashFlash;
 
-    public void TakeDamage(float damage, Vector3 hitOrigin, Vector3 swingDirection = default, HitFeedback hitStop = null)
+    public void TakeDamage(float damage, Vector3 hitOrigin, Vector3 swingDirection = default, HitFeedback hitStop = null, AttackStep? step = null)
     {
         // 죽은 뒤(Die 애니 중) 장판·마법에 또 맞는 것 무시
         if (isDead) return;
@@ -540,8 +572,8 @@ public class Enemy : MonoBehaviour
             if (!slashFlash) slashFlash = WhiteSlashFlash.Create(transform);
             slashFlash.Play(hitOrigin, swingDirection, bodyCollider);
         }
-        if (damage > 0f) BeginHitRecoil(armor ? null : hitStop);
-        hp -= damage;
+        if (damage > 0f) BeginHitRecoil(armor ? null : hitStop, step);
+        if (!trainingDummy) hp -= damage;
 
         // hp가 0 이하 -> Die 애니, Destroy는 애니 끝(OnDieEnd)
         if (hp <= 0)

@@ -407,7 +407,7 @@ public class MikuCharacter : MonoBehaviour
                 // The opening cut reads from lower left to upper right in the combat view.
                 swing = (camera.transform.right + camera.transform.up).normalized;
             }
-            enemy.TakeDamage(normalAttackDamage, p1 + blade * alongBlade, swing, hitFeedback);
+            enemy.TakeDamage(normalAttackDamage, p1 + blade * alongBlade, swing, hitFeedback, stemp);
             newHits.Add(enemy);
         }
 

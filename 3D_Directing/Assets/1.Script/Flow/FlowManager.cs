@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // 순서, 현재 Day, 어떤 컷신을 언제 틀지, 언제 조작을 풀지
 // 그날 틀 타임라인은 TimelineByDay(SO)에서 꺼냄
@@ -9,6 +10,9 @@ public class FlowManager : Singleton<FlowManager>
     [SerializeField] private FieldManager field;
     [SerializeField] private Transform roomStart;
     [SerializeField] private Transform fieldStart;
+
+    [SerializeField] private Transform trainingDummy;
+    private bool inTraining;
 
     [Header("===Day===")]
     [SerializeField] private DayData[] days;   // 순서 = Day enum (First, Second, Third), 개수 = 마지막 날
@@ -31,7 +35,7 @@ public class FlowManager : Singleton<FlowManager>
     public event Action<Day> DayChanged;   // 아직 구독자 없음 (나중에 FieldState 밝기)
 
     private bool waitingDream;     // 컴퓨터 E를 받는 구간인지
-    public bool CanEnterComputer => waitingDream && !dreamRequested;
+    public bool CanEnterComputer => waitingDream && !dreamRequested && !inTraining;
     private bool dreamRequested;
     private bool waitingReturn;    // 포탈 E를 받는 구간인지
     private bool returnRequested;
@@ -81,7 +85,19 @@ public class FlowManager : Singleton<FlowManager>
 
         dreamRequested = false;
         waitingDream = true;
-        yield return new WaitUntil(() => dreamRequested);
+        while (!dreamRequested)
+        {
+            if (Keyboard.current != null && Keyboard.current.f6Key.wasPressedThisFrame
+                && trainingDummy && Miku.IsLocomotion)
+            {
+                inTraining = !inTraining;
+                trainingDummy.gameObject.SetActive(inTraining);
+                Miku.IsInRoom = !inTraining;
+                Miku.Teleport(inTraining ? fieldStart : roomStart);
+                SoundManager.Instance.PlayBGM(inTraining ? BGMType.Field : BGMType.Room);
+            }
+            yield return null;
+        }
         waitingDream = false;
 
         // 마스터에게 상호작용 -> 필드 도착 (사이에 해제 없음)
@@ -160,7 +176,7 @@ public class FlowManager : Singleton<FlowManager>
     {
         switch (type)
         {
-            case InteractType.Computer when waitingDream:
+            case InteractType.Computer when CanEnterComputer:
                 dreamRequested = true;
                 DashLog.Log("Interact dream");
                 break;
