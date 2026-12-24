@@ -89,6 +89,17 @@ public class Enemy : MonoBehaviour
     // 몸 중심 (타격 이펙트 생성용)
     public Vector3 BodyPosition => bodyCollider.bounds.center;
 
+    public Vector3 GetAttackEffectPoint(Vector3 observer)
+    {
+        if (isDead) return FinalHitPoint;
+        var bounds = bodyCollider.bounds;
+        Vector3 outward = (observer - bounds.center).normalized;
+        float reach = bounds.extents.magnitude + .1f;
+        var ray = new Ray(bounds.center + outward * reach, -outward);
+        return bodyCollider.Raycast(ray, out var hit, reach * 2f)
+            ? hit.point + outward * .025f : bounds.center;
+    }
+
     // 반짝인 뒤 경과 시간 (로그용)
     public float TimeSinceFlash => Time.time - flashTime;
     // 창이 열려 있는지 (경과 시간 <= 창 길이)
@@ -128,6 +139,7 @@ public class Enemy : MonoBehaviour
             StopAgent();
             agent.updatePosition = false;
             visualRig = transform;
+            ShowTrainingCapsule();
             SetAnim(IdleHash);
             state = EnemyState.Idle;
             return;
@@ -136,6 +148,25 @@ public class Enemy : MonoBehaviour
         SetAnim(WalkHash);
         state = EnemyState.Walk;
         nextAttackTime = Time.time;   // 첫 공격은 사거리에 들어오자마자 (쿨타임은 공격 사이에만)
+    }
+
+    private void ShowTrainingCapsule()
+    {
+        if (!(bodyCollider is CapsuleCollider body)) return;
+
+        foreach (var mesh in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            mesh.enabled = false;
+
+        var capsule = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        capsule.name = "Training Capsule";
+        var extraCollider = capsule.GetComponent<CapsuleCollider>();
+        extraCollider.enabled = false;
+        Destroy(extraCollider);
+
+        capsule.transform.SetParent(body.transform, false);
+        capsule.transform.localPosition = body.center;
+        float diameter = body.radius * 2f;
+        capsule.transform.localScale = new Vector3(diameter, body.height * .5f, diameter);
     }
 
     private void Update()
