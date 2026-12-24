@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0032b9b5bcf978543ac6ca7907735948, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  comboWindow: 0.5
+  comboWindow: 0.35
   changeState: 0.8
   hitTiming: 0.2
   hitTimingEnd: 0.7
@@ -413,7 +413,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0032b9b5bcf978543ac6ca7907735948, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  comboWindow: 0.5
+  comboWindow: 0.35
   changeState: 0.8
   hitTiming: 0.2
   hitTimingEnd: 0.7
