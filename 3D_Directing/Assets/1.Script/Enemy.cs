@@ -538,7 +538,7 @@ public class Enemy : MonoBehaviour
 
     private WhiteSlashFlash slashFlash;
 
-    public void TakeDamage(float damage, Vector3 hitOrigin, Vector3 swingDirection = default, HitFeedback hitStop = null, MikuBasicCombo.Recoil? recoil = null)
+    public void TakeDamage(float damage, Vector3 hitOrigin, Vector3 swingDirection = default, HitFeedback hitStop = null, MikuBasicCombo.Recoil? recoil = null, float slashDrawSeconds = 0f, bool screenSlash = false)
     {
         // 죽은 뒤(Die 애니 중) 장판·마법에 또 맞는 것 무시
         if (isDead) return;
@@ -560,10 +560,10 @@ public class Enemy : MonoBehaviour
             }
             data.ArmorHitSparks.Spawn(point, Quaternion.LookRotation(outward));
         }
-        if (!armor && damage > 0f && swingDirection.sqrMagnitude > 0f)
+        if (!armor && damage > 0f && !screenSlash && swingDirection.sqrMagnitude > 0f)
         {
             if (!slashFlash) slashFlash = WhiteSlashFlash.Create(transform);
-            slashFlash.Play(hitOrigin, swingDirection, bodyCollider);
+            slashFlash.Play(hitOrigin, swingDirection, bodyCollider, slashDrawSeconds);
         }
         if (damage > 0f) BeginHitRecoil(armor ? null : hitStop, recoil);
         if (!trainingDummy) hp -= damage;

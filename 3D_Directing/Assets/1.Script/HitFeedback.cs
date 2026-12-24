@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.UI;
 
 // 타격 연출 (히트스톱, 카메라 셰이크, 기본 공격 이펙트, 무기 궤적)
 // 기본 공격(CheckHit)과 스킬(SkillBase.HitWindow)이 여기를 부른다
@@ -9,6 +10,9 @@ public class HitFeedback : MonoBehaviour
 {
     // 스킬은 이 값을 안 쓰고 자기 SO의 hitStopDuration / hitStopTimeScale을 넘김
     // (얼마나 오래·얼마나 느리게 모두 호출한 쪽이 정함)
+    private bool finisher;
+    private float finisherDuration;
+    private Image impactShade;
     private bool isHitStop;
     private float hitStopEndTime;   // 끝나는 시각 (unscaledTime)
 
@@ -59,7 +63,18 @@ public class HitFeedback : MonoBehaviour
     // 기본 공격이 이번 프레임에 새로 맞힌 적이 있을 때 (여러 명이어도 한 번)
     public void PlayAttackHit(AttackStep step, List<Enemy> newHits, float duration, float attackHitStopTimeScale)
     {
-        if (duration > 0f) StartHitStop(duration, attackHitStopTimeScale);
+        if (duration > 0f && !FinalBlowClock.Active && !owner.IsPerfectDodge)
+        {
+            StartHitStop(duration, attackHitStopTimeScale);
+            if (step == AttackStep.Third)
+            {
+                finisher = true;
+                finisherDuration = duration;
+                Shader.SetGlobalFloat("_MikuSplitProgress", 0f);
+                Shader.SetGlobalFloat("_MikuSplitAmount", 1f);
+                SetShade(owner.BasicCombo.ThirdHitDarkness);
+            }
+        }
 
         // 1타 1개, 2타 2개, 3타 3개
         int count = (int)step + 1;
@@ -87,7 +102,15 @@ public class HitFeedback : MonoBehaviour
         {
             // 가운데 기준 대칭: 3개면 -spread, 0, +spread
             float angle = (i - (count - 1) * 0.5f) * attackEffectSpreadAngle;
-            attackHitEffect.Spawn(center + look * Vector3.right * ((i - (count - 1) * .5f) * .14f), look * Quaternion.Euler(0f, 0f, angle));
+            var effect = attackHitEffect.Spawn(center + look * Vector3.right * ((i - (count - 1) * .5f) * .14f), look * Quaternion.Euler(0f, 0f, angle));
+            if (finisher && effect)
+            {
+                foreach (var particles in effect.GetComponentsInChildren<ParticleSystem>(true))
+                {
+                    var main = particles.main;
+                    main.useUnscaledTime = true;
+                }
+            }
         }
     }
 
@@ -99,6 +122,7 @@ public class HitFeedback : MonoBehaviour
         // 퍼펙트 회피 슬로우가 timeScale을 쓰는 중이면 건드리지 않음
         if (FinalBlowClock.Active || owner.IsPerfectDodge) return;
 
+        ClearFinisher();
         isHitStop = true;
         hitStopEndTime = Time.unscaledTime + duration;
         FinalBlowClock.SetGameplayScale(timeScale);
@@ -108,7 +132,17 @@ public class HitFeedback : MonoBehaviour
 
     private void TickHitStop()
     {
-        if (isHitStop && Time.unscaledTime >= hitStopEndTime) EndHitStop();
+        if (!isHitStop) return;
+        float remaining = hitStopEndTime - Time.unscaledTime;
+        if (remaining <= 0f) { EndHitStop(); return; }
+        if (!finisher) return;
+        if (FinalBlowClock.Active || owner.IsPerfectDodge) { EndHitStop(); return; }
+        float progress = 1f - remaining / finisherDuration;
+        float returnStart = 1f - owner.BasicCombo.ThirdHitSplitReturnFraction;
+        Shader.SetGlobalFloat("_MikuSplitProgress", progress);
+        Shader.SetGlobalFloat("_MikuSplitAmount", 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(returnStart, 1f, progress)));
+        float recovery = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(owner.BasicCombo.ThirdHitBrightenStart, 1f, progress));
+        SetShade(owner.BasicCombo.ThirdHitDarkness * (1f - recovery));
     }
 
     // 회피 시작 시 MikuCharacter도 부름 (퍼펙트 슬로우보다 먼저 복구)
@@ -116,12 +150,43 @@ public class HitFeedback : MonoBehaviour
     {
         if (!isHitStop) return;
 
+        ClearFinisher();
         isHitStop = false;
         FinalBlowClock.SetGameplayScale(1f);
 
         DashLog.Log($"HitStopEnd real={Time.unscaledTime:F3}");
     }
     #endregion
+
+    private void SetShade(float alpha)
+    {
+        if (!impactShade)
+        {
+            var canvasObject = new GameObject("Third Hit Dim", typeof(RectTransform), typeof(Canvas));
+            canvasObject.transform.SetParent(transform, false);
+            var canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = -1;
+            impactShade = new GameObject("Shade", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            var rect = impactShade.rectTransform;
+            rect.SetParent(canvas.transform, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            impactShade.raycastTarget = false;
+        }
+        impactShade.enabled = true;
+        impactShade.color = new Color(0f, 0f, 0f, alpha);
+    }
+
+    private void ClearFinisher()
+    {
+        if (finisher) Shader.SetGlobalFloat("_MikuSplitAmount", 0f);
+        finisher = false;
+        if (impactShade) impactShade.enabled = false;
+    }
+
+    private void OnDisable() => EndHitStop();
 
     #region CameraShake
     // 카메라 셰이크: Impulse Source가 신호를 내면 CM_Default의 Impulse Listener가 흔듦

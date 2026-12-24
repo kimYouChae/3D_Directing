@@ -410,12 +410,14 @@ public class MikuCharacter : MonoBehaviour
                 // The opening cut reads from lower left to upper right in the combat view.
                 swing = (camera.transform.right + camera.transform.up).normalized;
             }
-            enemy.TakeDamage(normalAttackDamage, p1 + blade * alongBlade, swing, hitFeedback, settings.recoil);
+            enemy.TakeDamage(normalAttackDamage, p1 + blade * alongBlade, swing, hitFeedback, settings.recoil,
+                step == AttackStep.Second && !IsPerfectDodge && !FinalBlowClock.Active ? settings.hitStopSeconds : 0f,
+                step == AttackStep.Third && settings.hitStopSeconds > 0f && !IsPerfectDodge && !FinalBlowClock.Active);
             newHits.Add(enemy);
         }
 
         // 여러 명이 맞아도 연출 호출은 한 번
-        if (newHits.Count > 0) hitFeedback.PlayAttackHit(step, newHits, settings.hitStopSeconds, basicCombo.HitStopTimeScale);
+        if (newHits.Count > 0) hitFeedback.PlayAttackHit(step, newHits, settings.hitStopSeconds, settings.hitStopTimeScale);
     }
 
     public void IdleState() 

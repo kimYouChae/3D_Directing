@@ -22,14 +22,23 @@ public sealed class MikuBasicCombo : ScriptableObject
         [Range(0, 1)] public float comboTransition = .8f;
         [Header("Hit stop (real seconds)")]
         [Min(0)] public float hitStopSeconds;
+        [Range(0f, 1f)] public float hitStopTimeScale;
         public Recoil recoil = new Recoil { distanceMeters = .15f, outSeconds = .05f, returnSeconds = .13f };
     }
 
-    [SerializeField, Range(0, 1)] private float hitStopTimeScale;
     [SerializeField] private Hit first = new Hit();
     [SerializeField] private Hit second = new Hit();
     [SerializeField] private Hit third = new Hit();
-    public float HitStopTimeScale => hitStopTimeScale;
+    [Tooltip("Normalized third-hit progress when the screen starts brightening.")]
+    [SerializeField, Range(0f, 1f)] private float thirdHitBrightenStart = 0.06f;
+    [Tooltip("Peak black overlay opacity on the third hit.")]
+    [SerializeField, Range(0f, 1f)] private float thirdHitDarkness = 0.5f;
+    [Tooltip("Fraction of the third hit duration used to close the screen split.")]
+    [SerializeField, Range(0f, 1f)] private float thirdHitSplitReturnFraction = .09f;
+    public float ThirdHitSplitReturnFraction => thirdHitSplitReturnFraction;
+    public float ThirdHitDarkness => thirdHitDarkness;
+    public float ThirdHitBrightenStart => thirdHitBrightenStart;
+
     public Hit GetHit(AttackStep step) => step switch
     {
         AttackStep.First => first,

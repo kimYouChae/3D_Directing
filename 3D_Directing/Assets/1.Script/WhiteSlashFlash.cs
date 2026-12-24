@@ -4,8 +4,11 @@ public sealed class WhiteSlashFlash : MonoBehaviour
 {
     private const float Duration = 1f;
     private static Sprite sharedSprite;
-    private SpriteRenderer streak;
-    private float started;
+    private static Material overlayMaterial;
+    private Material normalMaterial;
+    private SpriteRenderer streak, splitEdge;
+    private float started, drawSeconds;
+    private Vector3 fullScale;
 
     public static WhiteSlashFlash Create(Transform owner)
     {
@@ -14,8 +17,15 @@ public sealed class WhiteSlashFlash : MonoBehaviour
         var flash = go.AddComponent<WhiteSlashFlash>();
         flash.streak = go.AddComponent<SpriteRenderer>();
         if (!sharedSprite) sharedSprite = MakeSprite();
+        flash.normalMaterial = flash.streak.sharedMaterial;
         flash.streak.sprite = sharedSprite;
         flash.streak.sortingOrder = 8;
+        var edge = new GameObject("Split Edge");
+        edge.transform.SetParent(go.transform, false);
+        flash.splitEdge = edge.AddComponent<SpriteRenderer>();
+        flash.splitEdge.sprite = sharedSprite;
+        flash.splitEdge.sortingOrder = 8;
+        flash.splitEdge.enabled = false;
         return flash;
     }
 
@@ -43,7 +53,7 @@ public sealed class WhiteSlashFlash : MonoBehaviour
         return Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(.5f,.5f), 160f, 0, SpriteMeshType.FullRect);
     }
 
-    public void Play(Vector3 point, Vector3 direction, Collider body)
+    public void Play(Vector3 point, Vector3 direction, Collider body, float drawDuration = 0f)
     {
         var cam = Camera.main;
         if (!cam) return;
@@ -56,16 +66,40 @@ public sealed class WhiteSlashFlash : MonoBehaviour
         transform.SetPositionAndRotation(point - view * .025f,
             Quaternion.LookRotation(view, Vector3.Cross(view, axis).normalized));
         float scale = transform.parent.TransformVector(transform.localRotation * Vector3.right).magnitude;
-        transform.localScale = Vector3.one / Mathf.Max(.001f, scale);
+        transform.localScale = new Vector3(1.4f, 1.2f, 1f) / Mathf.Max(.001f, scale);
+        drawSeconds = drawDuration;
+        fullScale = transform.localScale;
+        splitEdge.enabled = drawSeconds > 0f;
+        streak.sharedMaterial = normalMaterial;
+        if (splitEdge.enabled)
+        {
+            if (!overlayMaterial)
+                overlayMaterial = new Material(Resources.Load<Shader>("SlashOverlay"));
+            streak.sharedMaterial = splitEdge.sharedMaterial = overlayMaterial;
+
+            splitEdge.transform.localScale = new Vector3(.82f, .45f, 1f);
+            DrawStroke(0f);
+        }
         started = Time.unscaledTime;
         streak.color = Color.white;
         streak.enabled = enabled = true;
     }
 
+    private void DrawStroke(float t)
+    {
+        float extension = Mathf.Lerp(.025f, 1f, 1f - Mathf.Pow(1f - t, 3f));
+        transform.localScale = new Vector3(fullScale.x * extension, fullScale.y, fullScale.z);
+        float opening = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.12f, .7f, t));
+        splitEdge.transform.localPosition = new Vector3(.04f, .09f * opening, 0f);
+        splitEdge.color = new Color(1f, .88f, .7f, .7f * (1f - Mathf.InverseLerp(.65f, 1f, t)));
+    }
+
     private void Update()
     {
-        float t = Mathf.Clamp01((Time.unscaledTime - started) / Duration);
-        streak.color = new Color(1f, 1f, 1f, 1f - t * t);
-        if (t >= 1f) streak.enabled = enabled = false;
+        float t = Mathf.Clamp01((Time.unscaledTime - started) / (drawSeconds > 0f ? drawSeconds : Duration));
+        if (drawSeconds > 0f) DrawStroke(t);
+        float fade = drawSeconds > 0f ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.8f, 1f, t)) : t * t;
+        streak.color = new Color(1f, 1f, 1f, 1f - fade);
+        if (t >= 1f) splitEdge.enabled = streak.enabled = enabled = false;
     }
 }
