@@ -63,6 +63,7 @@ public class Enemy : MonoBehaviour
     private Vector3 rigPositionBeforeRecoil;
     private Vector3 recoilOffset, recoilStart, recoilPeak;
     private float recoilStartsAt;
+    private HitFeedback recoilHitStop;
     private bool recoiling, offsetApplied;
 
     // 띄우기 (y만 움직임)
@@ -180,21 +181,34 @@ public class Enemy : MonoBehaviour
         DashLog.Log($"Launch {name} height={height} duration={duration}");
     }
 
-    private void BeginHitRecoil()
+    private void BeginHitRecoil(HitFeedback hitStop)
     {
-        if (recoiling || !visualRig || recoilDistance <= 0f) return;
+        if ((recoiling && !hitStop) || !visualRig || recoilDistance <= 0f) return;
 
         Vector3 away = Vector3.ProjectOnPlane(transform.position - target.position, Vector3.up);
         if (away.sqrMagnitude < .0001f) away = -transform.forward;
         recoilStart = recoilOffset;
         recoilPeak = away.normalized * recoilDistance;
-        recoilStartsAt = Time.time + recoilDelay;
+        recoilHitStop = hitStop;
+        recoilStartsAt = Time.time + (hitStop ? 0f : recoilDelay);
         recoiling = true;
     }
 
     private void LateUpdate()
     {
         if (!recoiling) return;
+        if (recoilHitStop)
+        {
+            if (recoilHitStop.IsHitStop)
+            {
+                rigPositionBeforeRecoil = visualRig.localPosition;
+                visualRig.position += recoilOffset;
+                offsetApplied = true;
+                return;
+            }
+            recoilHitStop = null;
+            recoilStartsAt = Time.time;
+        }
         float recoilTime = Time.time - recoilStartsAt;
         if (recoilTime < 0f) return;
         if (recoilTime >= RecoilOutTime + RecoilReturnTime)
@@ -223,6 +237,7 @@ public class Enemy : MonoBehaviour
     {
         ConsumePerfectWindow();
         RestoreRigPose();
+        recoilHitStop = null;
         recoiling = false;
         recoilOffset = Vector3.zero;
     }
@@ -498,7 +513,7 @@ public class Enemy : MonoBehaviour
 
     private WhiteSlashFlash slashFlash;
 
-    public void TakeDamage(float damage, Vector3 hitOrigin, Vector3 swingDirection = default)
+    public void TakeDamage(float damage, Vector3 hitOrigin, Vector3 swingDirection = default, HitFeedback hitStop = null)
     {
         // 죽은 뒤(Die 애니 중) 장판·마법에 또 맞는 것 무시
         if (isDead) return;
@@ -525,7 +540,7 @@ public class Enemy : MonoBehaviour
             if (!slashFlash) slashFlash = WhiteSlashFlash.Create(transform);
             slashFlash.Play(hitOrigin, swingDirection, bodyCollider);
         }
-        if (damage > 0f) BeginHitRecoil();
+        if (damage > 0f) BeginHitRecoil(armor ? null : hitStop);
         hp -= damage;
 
         // hp가 0 이하 -> Die 애니, Destroy는 애니 끝(OnDieEnd)

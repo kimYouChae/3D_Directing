@@ -8,10 +8,11 @@ using UnityEngine;
 public class HitFeedback : MonoBehaviour
 {
     [Header("===HitStop===")]
-    // attackHitStopDuration / attackHitStopTimeScale: 기본 공격(Attack_1~3)만 사용 -> PlayAttackHit에서 StartHitStop에 넘김
     // 스킬은 이 값을 안 쓰고 자기 SO의 hitStopDuration / hitStopTimeScale을 넘김
     // (얼마나 오래·얼마나 느리게 모두 호출한 쪽이 정함)
-    [SerializeField] private float attackHitStopDuration;   // 기본 공격 멈춤 시간 (실제 시간)
+    [SerializeField, Min(0f)] private float firstHitStopDuration = 0.03f;
+    [SerializeField, Min(0f)] private float secondHitStopDuration = 0.1f;
+    [SerializeField, Min(0f)] private float thirdHitStopDuration = 0.2f;
     [SerializeField] private float attackHitStopTimeScale;  // 기본 공격 멈춘 동안 timeScale (0이면 완전 정지)
     private bool isHitStop;
     private float hitStopEndTime;   // 끝나는 시각 (unscaledTime)
@@ -61,7 +62,14 @@ public class HitFeedback : MonoBehaviour
     public void PlayAttackHit(AttackStep step, List<Enemy> newHits)
     {
         // 기본 공격은 SO가 없어서 Inspector 값 사용 (0이면 히트스톱 없음, 스킬과 같은 규칙)
-        if (attackHitStopDuration > 0f) StartHitStop(attackHitStopDuration, attackHitStopTimeScale);
+        float duration = step switch
+        {
+            AttackStep.First => firstHitStopDuration,
+            AttackStep.Second => secondHitStopDuration,
+            AttackStep.Third => thirdHitStopDuration,
+            _ => 0f
+        };
+        if (duration > 0f) StartHitStop(duration, attackHitStopTimeScale);
 
         // 1타 1개, 2타 2개, 3타 3개
         int count = (int)step + 1;

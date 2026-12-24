@@ -38470,7 +38470,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d711da3f670cd714fb1fa93623090640, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  attackHitStopDuration: 0
+  firstHitStopDuration: 0.03
+  secondHitStopDuration: 0.1
+  thirdHitStopDuration: 0.2
   attackHitStopTimeScale: 0
   hitImpulse: {fileID: 355492682438107624}
   attackHitEffect:
@@ -39143,7 +39145,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d711da3f670cd714fb1fa93623090640, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  attackHitStopDuration: 0
+  firstHitStopDuration: 0.03
+  secondHitStopDuration: 0.1
+  thirdHitStopDuration: 0.2
   attackHitStopTimeScale: 0
   hitImpulse: {fileID: 4134430210438752055}
   attackHitEffect:
