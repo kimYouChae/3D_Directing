@@ -30,7 +30,7 @@ public class AttackState : StateMachineBehaviour
         doCombo = false;
 
         // 새 공격 시작 -> 맞은 적 목록 초기화
-        character.ClearHitEnemies();
+        character.BeginAttackStep(step);
         SoundManager.Instance.PlaySFX(SFXType.SwordSwing);
 
         DashLog.Log($"AttackEnter step={step} remain={character.RemainDistance():F3}");
@@ -40,6 +40,7 @@ public class AttackState : StateMachineBehaviour
     override public void OnStateUpdate(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
     {
         var t = stateInfo.normalizedTime;
+        character.AdvanceAttackStep(step, hit, t);
 
         // hit 구간 안에 있으면 매 프레임 판정 (중복은 HashSet이 걸러줌)
         if (t >= hit.hitStart && t <= hit.hitEnd)

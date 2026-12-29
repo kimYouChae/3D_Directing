@@ -20,6 +20,11 @@ public sealed class MikuBasicCombo : ScriptableObject
         [Range(0, 1)] public float hitEnd = .7f;
         [Range(0, 1)] public float comboInputStart = .35f;
         [Range(0, 1)] public float comboTransition = .8f;
+        [Header("Approach (surface gap and normalized foot timing)")]
+        [Min(0f)] public float surfaceReach = .1f;
+        [Range(0f, 1f)] public float stepStart = .1f;
+        [Range(0f, 1f)] public float stepEnd = .4f;
+
         [Header("Hit stop (real seconds)")]
         [Min(0)] public float hitStopSeconds;
         [Range(0f, 1f)] public float hitStopTimeScale;
@@ -38,6 +43,7 @@ public sealed class MikuBasicCombo : ScriptableObject
     public float ThirdHitSplitReturnFraction => thirdHitSplitReturnFraction;
     public float ThirdHitDarkness => thirdHitDarkness;
     public float ThirdHitBrightenStart => thirdHitBrightenStart;
+
 
     public Hit GetHit(AttackStep step) => step switch
     {

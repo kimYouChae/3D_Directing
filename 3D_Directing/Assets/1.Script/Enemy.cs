@@ -87,18 +87,9 @@ public class Enemy : MonoBehaviour
     // 발밑 위치 (마법 원 생성용)
     public Vector3 FeetPosition => new Vector3(transform.position.x, bodyCollider.bounds.min.y, transform.position.z);
     // 몸 중심 (타격 이펙트 생성용)
-    public Vector3 BodyPosition => bodyCollider.bounds.center;
+    public Vector3 ClosestBodyPoint(Vector3 point) => bodyCollider.ClosestPoint(point);
 
-    public Vector3 GetAttackEffectPoint(Vector3 observer)
-    {
-        if (isDead) return FinalHitPoint;
-        var bounds = bodyCollider.bounds;
-        Vector3 outward = (observer - bounds.center).normalized;
-        float reach = bounds.extents.magnitude + .1f;
-        var ray = new Ray(bounds.center + outward * reach, -outward);
-        return bodyCollider.Raycast(ray, out var hit, reach * 2f)
-            ? hit.point + outward * .025f : bounds.center;
-    }
+    public Vector3 BodyPosition => bodyCollider.bounds.center;
 
     // 반짝인 뒤 경과 시간 (로그용)
     public float TimeSinceFlash => Time.time - flashTime;
@@ -174,7 +165,11 @@ public class Enemy : MonoBehaviour
         RestoreRigPose();
         if (flashTime != float.NegativeInfinity && !IsPerfectWindowOpen) ConsumePerfectWindow();
         TickStatus();
-        if (trainingDummy) return;
+        if (trainingDummy)
+        {
+            LookAtTarget();
+            return;
+        }
         if (IsFrozen)
         {
             nextFlashTime += Time.deltaTime;   // 얼어 있는 동안 깜빡임 타이머 정지 (풀린 뒤 몰아서 깜빡이는 것 방지)
@@ -568,6 +563,11 @@ public class Enemy : MonoBehaviour
     public void TakeDamage(float damage) => TakeDamage(damage, target ? target.position : transform.position - transform.forward);
 
     private WhiteSlashFlash slashFlash;
+
+    public void StopSecondHitSlash()
+    {
+        if (slashFlash) slashFlash.StopSecondHit();
+    }
 
     public void TakeDamage(float damage, Vector3 hitOrigin, Vector3 swingDirection = default, HitFeedback hitStop = null, MikuBasicCombo.Recoil? recoil = null, float slashDrawSeconds = 0f, bool screenSlash = false)
     {

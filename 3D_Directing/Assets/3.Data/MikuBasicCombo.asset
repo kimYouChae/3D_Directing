@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: MikuBasicCombo
   m_EditorClassIdentifier: 
   first:
+    surfaceReach: 0.1
+    stepStart: 0.1
+    stepEnd: 0.4
     hitStart: 0.2
     hitEnd: 0.7
     comboInputStart: 0.35
@@ -24,6 +27,9 @@ MonoBehaviour:
       outSeconds: 0.05
       returnSeconds: 0.13
   second:
+    surfaceReach: 0.1
+    stepStart: 0.05
+    stepEnd: 0.25
     hitStart: 0.2
     hitEnd: 0.7
     comboInputStart: 0.35
@@ -35,6 +41,9 @@ MonoBehaviour:
       outSeconds: 0.05
       returnSeconds: 0.13
   third:
+    surfaceReach: 0.1
+    stepStart: 0.1
+    stepEnd: 0.4
     hitStart: 0.2
     hitEnd: 0.7
     comboInputStart: 0.8

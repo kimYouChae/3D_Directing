@@ -319,6 +319,41 @@ public class MikuCharacter : MonoBehaviour
 
     // 타깃을 바라보고, 멀면 흡착 대시 속도·애니 속도 계산 (공격·스킬 공용)
     // 반환: 대시가 필요한지
+    private Vector3 attackStepOffset;
+    private float attackStepProgress;
+
+    private AttackStep activeAttackStep;
+
+    private void PlanAttackStep(AttackStep step)
+    {
+        activeAttackStep = step;
+        attackStepProgress = 0f;
+        attackStepOffset = Vector3.zero;
+        if (!targetTransform || !targetTransform.gameObject.activeInHierarchy) return;
+        var distance = Vector3.ProjectOnPlane(targetTransform.position - transform.position, Vector3.up);
+        if (distance.sqrMagnitude > dashThreshold * dashThreshold) return;
+        var enemy = targetTransform.GetComponentInParent<Enemy>();
+        if (!enemy || !TryGetComponent<CharacterController>(out var controller)) return;
+
+        var center = controller.bounds.center;
+        center.y = enemy.BodyPosition.y;
+        var toSurface = enemy.ClosestBodyPoint(center) - center;
+        toSurface.y = 0f;
+        var radius = Mathf.Max(controller.bounds.extents.x, controller.bounds.extents.z);
+        var travel = Mathf.Max(0f, toSurface.magnitude - radius - basicCombo.GetHit(step).surfaceReach);
+        attackStepOffset = toSurface.normalized * travel;
+    }
+
+    public void AdvanceAttackStep(AttackStep step, MikuBasicCombo.Hit hit, float normalizedTime)
+    {
+        if (step != activeAttackStep || playerState != PlayerState.Attacking || !targetTransform || attackStepOffset == Vector3.zero) return;
+
+        float progress = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(hit.stepStart, hit.stepEnd, normalizedTime));
+        if (progress <= attackStepProgress) return;
+        movement.MoveRaw(attackStepOffset * (progress - attackStepProgress));
+        attackStepProgress = progress;
+    }
+
     private bool PrepareApproach()
     {
         Vector3 dir = targetTransform.position - transform.position;
@@ -373,8 +408,14 @@ public class MikuCharacter : MonoBehaviour
     }
 
     // 공격 시작 시 맞은 적 목록 초기화
-    public void ClearHitEnemies() 
+    public void BeginAttackStep(AttackStep step)
     {
+        PlanAttackStep(step);
+        if (step == AttackStep.Third)
+        {
+            foreach (var enemy in hitEnemies)
+                if (enemy) enemy.StopSecondHitSlash();
+        }
         hitEnemies.Clear();
     }
 

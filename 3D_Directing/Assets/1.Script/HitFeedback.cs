@@ -110,19 +110,13 @@ public class HitFeedback : MonoBehaviour
         Vector3 toPlayer = transform.position - enemy.transform.position;
         toPlayer.y = 0;
         if (toPlayer.sqrMagnitude < 0.0001f) toPlayer = -transform.forward;
-        var camera = Camera.main;
-        Vector3 observer = camera ? camera.transform.position : transform.position;
-        Vector3 center = enemy.GetAttackEffectPoint(observer);
-        Vector3 facing = observer - center;
-        Quaternion look = Quaternion.LookRotation(facing.sqrMagnitude > .0001f ? facing : transform.forward);
-
+        Quaternion look = Quaternion.LookRotation(toPlayer);
 
         for (int i = 0; i < count; i++)
         {
             // 가운데 기준 대칭: 3개면 -spread, 0, +spread
             float angle = (i - (count - 1) * 0.5f) * attackEffectSpreadAngle;
-            attackHitEffect.Spawn(center + look * Vector3.right * ((i - (count - 1) * .5f) * .14f), look * Quaternion.Euler(0f, 0f, angle));
-
+            attackHitEffect.Spawn(enemy.BodyPosition, look * Quaternion.Euler(0f, 0f, angle));
         }
     }
 
