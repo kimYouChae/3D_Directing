@@ -602,7 +602,7 @@ public class Enemy : MonoBehaviour
                     SlashContact = contact.point;
             }
             if (!thirdContact) thirdContact = ThirdHitContact.Create(transform);
-            thirdContact.Play(hitStop, SlashContact, hitStop.transform.forward);
+            thirdContact.Play(hitStop, SlashContact, hitStop.transform.forward, bodyCollider);
         }
         else if (!armor && damage > 0f && swingDirection.sqrMagnitude > 0f)
         {

@@ -12,7 +12,7 @@ Shader "Effects/CombatHitCross"
         Tags { "Queue"="Overlay" "RenderType"="Transparent" }
         Cull Off
         ZWrite Off
-        ZTest Always
+        ZTest LEqual
         Blend One One
         Pass
         {
@@ -29,10 +29,12 @@ Shader "Effects/CombatHitCross"
                 float2 p = i.texcoord * 2 - 1;
                 float r = length(p);
                 float count = max(4,2*round(_Rays*.5)) * (1+_SecondHit);
-                float mask = ImpactStarMask(p,count,.24,_Variation);
+                float age = sqrt(saturate(1-i.color.a));
+                float mask = ImpactStarMask(p,count,.24,_Variation,age);
                 float3 mid = lerp(float3(1,.66,.17),float3(.33,.85,1),_SecondHit);
                 float3 rim = lerp(float3(1,.19,.025),float3(.19,.23,1),_SecondHit);
-                float3 starLight = mask * ImpactStarColor(r,mid,rim) + ImpactNeonCore(r,mid);
+                float3 starLight = mask * ImpactStarColor(r,mid,rim) + ImpactNeonCore(r,mid)
+                    + mid*ImpactFlecks(p*lerp(1,.55,age),age);
                 float halo = _GlowSize>0 ? exp2(-8*r*r/max(.0001,_GlowSize*_GlowSize)) : 0;
                 float sparks = 0;
                 for (int j=0; j<(int)_Sparks; j++)

@@ -62,9 +62,28 @@ public sealed class WhiteSlashFlash : MonoBehaviour
         flash.sortingOrder = third ? 32002 : 8;
         float reach = body ? body.bounds.size.magnitude + .1f : 0f;
         if (body && body.Raycast(new Ray(point-view*reach,view),out var hit,2f*reach)) point = hit.point;
-        transform.SetPositionAndRotation(point-view*.025f,cam.transform.rotation * Quaternion.Euler(0,0,18));
+        var position = point - view * .025f;
+        float perspectiveScale = 1f;
+        if (!third && body)
+        {
+            var bounds = body.bounds;
+            var forward = cam.transform.forward;
+            var extents = bounds.extents;
+            float frontDepth = cam.WorldToScreenPoint(bounds.center).z
+                - Mathf.Abs(forward.x) * extents.x - Mathf.Abs(forward.y) * extents.y - Mathf.Abs(forward.z) * extents.z;
+            var screen = cam.WorldToScreenPoint(position);
+            if (screen.z > cam.nearClipPlane)
+            {
+                float depth = Mathf.Clamp(frontDepth - .01f, cam.nearClipPlane + .001f, screen.z);
+                if (!cam.orthographic) perspectiveScale = depth / screen.z;
+                screen.z = depth;
+                position = cam.ScreenToWorldPoint(screen);
+            }
+        }
+        transform.SetPositionAndRotation(position,cam.transform.rotation * Quaternion.Euler(0,0,18));
         float scale = transform.parent.TransformVector(transform.localRotation * Vector3.right).magnitude;
         initialScale = Vector3.one * settings.sizeMultiplier * ((step == AttackStep.First ? .38f : step == AttackStep.Second ? .56f : .78f) / Mathf.Max(.001f,scale));
+        initialScale *= perspectiveScale;
         transform.localScale = initialScale;
         started = Time.unscaledTime;
         properties ??= new MaterialPropertyBlock();

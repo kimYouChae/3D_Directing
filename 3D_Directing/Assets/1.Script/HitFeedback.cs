@@ -197,7 +197,7 @@ public class HitFeedback : MonoBehaviour
                 BeginThirdArc();
                 ShowThirdArc(point);
                 if (!previewThirdContact) previewThirdContact = ThirdHitContact.Create(transform);
-                previewThirdContact.Play(this, point, transform.forward);
+                previewThirdContact.Play(this, point, transform.forward, target);
             }
             else
             {
