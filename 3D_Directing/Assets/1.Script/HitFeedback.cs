@@ -13,8 +13,9 @@ public class HitFeedback : MonoBehaviour
     public bool SecondHitWindow { get; private set; }
     public enum Followup { None, Uppercut, ThirdAttack }
     private float choiceDuration;
+    public float ChoiceSecondsRemaining => SecondHitWindow ? Mathf.Max(0f, hitStopEndTime - Time.unscaledTime) : 0f;
     public float ChoiceRemaining => SecondHitWindow
-        ? Mathf.Clamp01((hitStopEndTime - Time.unscaledTime) / choiceDuration) : 0f;
+        ? Mathf.Clamp01(ChoiceSecondsRemaining / choiceDuration) : 0f;
 
     public void SelectFollowup(Followup choice)
     {
