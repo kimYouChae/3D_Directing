@@ -563,13 +563,12 @@ public class Enemy : MonoBehaviour
     public void TakeDamage(float damage) => TakeDamage(damage, target ? target.position : transform.position - transform.forward);
 
     private WhiteSlashFlash slashFlash;
+    private ThirdHitContact thirdContact;
+    public Vector3 SlashContact { get; private set; }
 
-    public void StopSecondHitSlash()
-    {
-        if (slashFlash) slashFlash.StopSecondHit();
-    }
 
-    public void TakeDamage(float damage, Vector3 hitOrigin, Vector3 swingDirection = default, HitFeedback hitStop = null, MikuBasicCombo.Recoil? recoil = null, float slashDrawSeconds = 0f, bool screenSlash = false)
+
+    public void TakeDamage(float damage, Vector3 hitOrigin, Vector3 swingDirection = default, HitFeedback hitStop = null, MikuBasicCombo.Recoil? recoil = null, AttackStep step = AttackStep.First)
     {
         // 죽은 뒤(Die 애니 중) 장판·마법에 또 맞는 것 무시
         if (isDead) return;
@@ -591,10 +590,25 @@ public class Enemy : MonoBehaviour
             }
             data.ArmorHitSparks.Spawn(point, Quaternion.LookRotation(outward));
         }
-        if (!armor && damage > 0f && !screenSlash && swingDirection.sqrMagnitude > 0f)
+        SlashContact = bodyCollider.ClosestPoint(hitOrigin);
+        if (step == AttackStep.Third && hitStop && damage > 0f)
+        {
+            var camera = Camera.main;
+            if (camera)
+            {
+                var view = (hitOrigin-camera.transform.position).normalized;
+                float reach = bodyCollider.bounds.size.magnitude+.1f;
+                if (bodyCollider.Raycast(new Ray(hitOrigin-view*reach, view), out var contact, 2*reach))
+                    SlashContact = contact.point;
+            }
+            if (!thirdContact) thirdContact = ThirdHitContact.Create(transform);
+            thirdContact.Play(hitStop, SlashContact, hitStop.transform.forward);
+        }
+        else if (!armor && damage > 0f && swingDirection.sqrMagnitude > 0f)
         {
             if (!slashFlash) slashFlash = WhiteSlashFlash.Create(transform);
-            slashFlash.Play(hitOrigin, swingDirection, bodyCollider, slashDrawSeconds);
+            slashFlash.Play(hitOrigin, bodyCollider, step, hitStop ? hitStop.HitFlash : null);
+            SlashContact = slashFlash.transform.position;
         }
         if (damage > 0f) BeginHitRecoil(armor ? null : hitStop, recoil);
         if (!trainingDummy) hp -= damage;

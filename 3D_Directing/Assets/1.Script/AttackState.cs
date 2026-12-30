@@ -41,6 +41,7 @@ public class AttackState : StateMachineBehaviour
     {
         var t = stateInfo.normalizedTime;
         character.AdvanceAttackStep(step, hit, t);
+        if (step == AttackStep.Third) character.UpdateThirdArc(t);
 
         // hit 구간 안에 있으면 매 프레임 판정 (중복은 HashSet이 걸러줌)
         if (t >= hit.hitStart && t <= hit.hitEnd)
@@ -62,6 +63,8 @@ public class AttackState : StateMachineBehaviour
     // 상태가 끝날 때
     override public void OnStateExit(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
     {
+        if (step == AttackStep.Third) character.ReleaseThirdArc();
+
         // character.IsPlayingAttack = false;
         // character.ComboQueue = false;
         // character.IsWindowOpen = false;

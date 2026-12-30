@@ -553,8 +553,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 19650840}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.08812833, y: -0.3052635, z: 0.028385317, w: 0.94775623}
-  m_LocalPosition: {x: -9.069099, y: 0.769, z: -0.73200077}
+  m_LocalRotation: {x: 0.059337307, y: -0.32983303, z: 0.020777684, w: 0.9419435}
+  m_LocalPosition: {x: -9.171632, y: 0.61899996, z: -0.45275033}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -573,10 +573,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Damping: {x: 0.1, y: 0.5, z: 0.3}
-  ShoulderOffset: {x: 0.5, y: -0.4, z: 0}
+  ShoulderOffset: {x: 0.5, y: -0.55, z: 0}
   VerticalArmLength: 0.75
   CameraSide: 1
-  CameraDistance: 2
+  CameraDistance: 1.5
   AvoidObstacles:
     Enabled: 1
     CollisionFilter:
@@ -14655,8 +14655,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330585543}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -0.448, y: 0.085, z: 0.45}
+  m_LocalRotation: {x: -0.035695698, y: -0.9636295, z: -0.168007, w: 0.20473805}
+  m_LocalPosition: {x: 0.274, y: 0.07, z: 0.894}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -38533,14 +38533,49 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   hitImpulse: {fileID: 355492682438107624}
-  attackHitEffect:
-    prefab: {fileID: 3153472991145048103, guid: 3407e378c048bb5438424b28c7740b48, type: 3}
-    offset: {x: 0, y: 0, z: 0}
-    rotation: {x: 0, y: 0, z: 0}
-    scale: 0.22
-    lifeTime: 1
-  attackEffectSpreadAngle: 30
   weaponTrail: {fileID: 3754764357857172590}
+  firstArc:
+    widthMultiplier: 1
+    coreHDR: 1
+    bodyHDR: 1
+    core: {r: 1, g: 1, b: 1, a: 1}
+    inner: {r: 1, g: 0.8862745, b: 0.5803922, a: 1}
+    body: {r: 1, g: 0.6117647, b: 0.13725491, a: 1}
+    edge: {r: 1, g: 0.2901961, b: 0.0627451, a: 1}
+    sideFilaments: 0
+    filamentSpacing: 0.12
+    duration: 0.18
+  secondArc:
+    widthMultiplier: 1
+    coreHDR: 1
+    bodyHDR: 1
+    core: {r: 1, g: 1, b: 1, a: 1}
+    inner: {r: 0.7254902, g: 0.9529412, b: 1, a: 1}
+    body: {r: 0.27450982, g: 0.68235296, b: 1, a: 1}
+    edge: {r: 0.28235295, g: 0.25882354, b: 1, a: 1}
+    sideFilaments: 0
+    filamentSpacing: 0.12
+    duration: 0.18
+  thirdArc:
+    widthMultiplier: 1
+    coreHDR: 1
+    bodyHDR: 1
+    core: {r: 1, g: 1, b: 1, a: 1}
+    inner: {r: 1, g: 0.7607843, b: 0.9254902, a: 1}
+    body: {r: 1, g: 0.30980393, b: 0.72156864, a: 1}
+    edge: {r: 1, g: 0.5529412, b: 0.19215687, a: 1}
+    sideFilaments: 0
+    filamentSpacing: 0.12
+    duration: 0.15
+  hitFlash:
+    sizeMultiplier: 1
+    coreHDR: 2
+    rays: 4
+    rayLengthVariation: 0
+    glowSize: 0
+    glowColor: {r: 1, g: 1, b: 1, a: 1}
+    sparks: 0
+  thirdArcTexture: {fileID: 2800000, guid: 266d6ea018ae4af8aead523dcac7b84e, type: 3}
 --- !u!137 &6659712912884419428
 SkinnedMeshRenderer:
   m_ObjectHideFlags: 0
@@ -39204,14 +39239,49 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   hitImpulse: {fileID: 4134430210438752055}
-  attackHitEffect:
-    prefab: {fileID: 3153472991145048103, guid: 3407e378c048bb5438424b28c7740b48, type: 3}
-    offset: {x: 0, y: 0, z: 0}
-    rotation: {x: 0, y: 0, z: 0}
-    scale: 0.22
-    lifeTime: 1
-  attackEffectSpreadAngle: 30
   weaponTrail: {fileID: 690491804046252721}
+  firstArc:
+    widthMultiplier: 1
+    coreHDR: 1
+    bodyHDR: 1
+    core: {r: 1, g: 1, b: 1, a: 1}
+    inner: {r: 1, g: 0.8862745, b: 0.5803922, a: 1}
+    body: {r: 1, g: 0.6117647, b: 0.13725491, a: 1}
+    edge: {r: 1, g: 0.2901961, b: 0.0627451, a: 1}
+    sideFilaments: 0
+    filamentSpacing: 0.12
+    duration: 0.18
+  secondArc:
+    widthMultiplier: 1
+    coreHDR: 1
+    bodyHDR: 1
+    core: {r: 1, g: 1, b: 1, a: 1}
+    inner: {r: 0.7254902, g: 0.9529412, b: 1, a: 1}
+    body: {r: 0.27450982, g: 0.68235296, b: 1, a: 1}
+    edge: {r: 0.28235295, g: 0.25882354, b: 1, a: 1}
+    sideFilaments: 0
+    filamentSpacing: 0.12
+    duration: 0.18
+  thirdArc:
+    widthMultiplier: 1
+    coreHDR: 1
+    bodyHDR: 1
+    core: {r: 1, g: 1, b: 1, a: 1}
+    inner: {r: 1, g: 0.7607843, b: 0.9254902, a: 1}
+    body: {r: 1, g: 0.30980393, b: 0.72156864, a: 1}
+    edge: {r: 1, g: 0.5529412, b: 0.19215687, a: 1}
+    sideFilaments: 0
+    filamentSpacing: 0.12
+    duration: 0.15
+  hitFlash:
+    sizeMultiplier: 1
+    coreHDR: 2
+    rays: 4
+    rayLengthVariation: 0
+    glowSize: 0
+    glowColor: {r: 1, g: 1, b: 1, a: 1}
+    sparks: 0
+  thirdArcTexture: {fileID: 2800000, guid: 266d6ea018ae4af8aead523dcac7b84e, type: 3}
 --- !u!4 &7092859544511269153
 Transform:
   m_ObjectHideFlags: 0

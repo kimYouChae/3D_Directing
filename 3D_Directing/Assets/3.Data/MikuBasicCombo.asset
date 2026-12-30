@@ -56,4 +56,3 @@ MonoBehaviour:
       returnSeconds: 0.13
   thirdHitBrightenStart: 0.1
   thirdHitDarkness: 0.7
-  thirdHitSplitReturnFraction: 0.15

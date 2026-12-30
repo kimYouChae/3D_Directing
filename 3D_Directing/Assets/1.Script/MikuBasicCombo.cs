@@ -38,9 +38,6 @@ public sealed class MikuBasicCombo : ScriptableObject
     [SerializeField, Range(0f, 1f)] private float thirdHitBrightenStart = 0.06f;
     [Tooltip("Peak black overlay opacity on the third hit.")]
     [SerializeField, Range(0f, 1f)] private float thirdHitDarkness = 0.5f;
-    [Tooltip("Fraction of the third hit duration used to close the screen split.")]
-    [SerializeField, Range(0f, 1f)] private float thirdHitSplitReturnFraction = .09f;
-    public float ThirdHitSplitReturnFraction => thirdHitSplitReturnFraction;
     public float ThirdHitDarkness => thirdHitDarkness;
     public float ThirdHitBrightenStart => thirdHitBrightenStart;
 

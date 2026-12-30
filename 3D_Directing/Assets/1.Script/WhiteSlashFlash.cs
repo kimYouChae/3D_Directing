@@ -2,98 +2,90 @@ using UnityEngine;
 
 public sealed class WhiteSlashFlash : MonoBehaviour
 {
-    private const float Duration = 1f;
-    private static Sprite sharedSprite;
-    private static Material overlayMaterial;
-    private Material normalMaterial;
-    private SpriteRenderer streak;
-    private float started, drawSeconds;
-    private Vector3 fullScale;
+    private const float Duration = .1f;
+    private static Sprite crossSprite;
+    private static Material flashMaterial, thirdHitMaterial;
+    private SpriteRenderer flash;
+    private MaterialPropertyBlock properties;
+    private static readonly HitFeedback.FlashSettings defaults = new HitFeedback.FlashSettings();
+    private float started;
+    private Vector3 initialScale;
 
     public static WhiteSlashFlash Create(Transform owner)
     {
-        var go = new GameObject("White Slash Flash");
+        var go = new GameObject("Hit Flash");
         go.transform.SetParent(owner, false);
-        var flash = go.AddComponent<WhiteSlashFlash>();
-        flash.streak = go.AddComponent<SpriteRenderer>();
-        if (!sharedSprite) sharedSprite = MakeSprite();
-        flash.normalMaterial = flash.streak.sharedMaterial;
-        flash.streak.sprite = sharedSprite;
-        flash.streak.sortingOrder = 8;
-        return flash;
+        var effect = go.AddComponent<WhiteSlashFlash>();
+        effect.flash = go.AddComponent<SpriteRenderer>();
+
+
+        if (!flashMaterial) flashMaterial = new Material(Resources.Load<Shader>("CombatHitCross"));
+        effect.flash.sharedMaterial = flashMaterial;
+        if (!crossSprite) crossSprite = CreateStar();
+        effect.flash.sprite = crossSprite;
+        effect.flash.enabled = false;
+        effect.flash.sortingOrder = 8;
+        return effect;
     }
 
-    private static Sprite MakeSprite()
+    private static Sprite CreateStar()
     {
-        const int width = 128, height = 24;
-        var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+        const int size = 96;
+        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
         texture.wrapMode = TextureWrapMode.Clamp;
-        var pixels = new Color32[width * height];
-        for (int x = 0; x < width; x++)
+        var pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
         {
-            float u = (x + .5f) / width;
-            float taper = Mathf.Sin(Mathf.PI * u);
-            for (int y = 0; y < height; y++)
-            {
-                float v = (y + .5f) / height * 2f - 1f;
-                float distance = Mathf.Abs(v - .14f * taper) / Mathf.Max(.01f, taper);
-                float core = Mathf.Clamp01(1f - distance * 3.5f);
-                float glow = Mathf.Clamp01(1f - distance);
-                pixels[y * width + x] = new Color(1f, 1f, 1f, (core + .24f * glow * glow) * Mathf.Clamp01(taper * 4f));
-            }
+            var p = new Vector2((2*x+1f)/size-1f, (2*y+1f)/size-1f);
+            float along = Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y));
+            float across = Mathf.Min(Mathf.Abs(p.x), Mathf.Abs(p.y));
+            float width = .012f + .19f * Mathf.Pow(1f-along, 3f);
+            float alpha = (1f-Mathf.SmoothStep(0f,1f,across/width)) * (1f-along*along);
+            Color color = new Color(1f,1f,1f,alpha);
+            pixels[y*size+x] = color;
         }
         texture.SetPixels32(pixels);
-        texture.Apply(false, true);
-        return Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(.5f,.5f), 160f, 0, SpriteMeshType.FullRect);
+        texture.Apply(false,true);
+        return Sprite.Create(texture,new Rect(0,0,size,size),Vector2.one*.5f,size,0,SpriteMeshType.FullRect);
     }
 
-    public void Play(Vector3 point, Vector3 direction, Collider body, float drawDuration = 0f)
+    public void Play(Vector3 point, Collider body, AttackStep step, HitFeedback.FlashSettings settings)
     {
         var cam = Camera.main;
         if (!cam) return;
-        Vector3 view = (point - cam.transform.position).normalized;
-        float reach = body.bounds.size.magnitude + .1f;
-        if (body.Raycast(new Ray(point - view * reach, view), out var surface, reach * 2f))
-            point = surface.point;
-        Vector3 axis = Vector3.ProjectOnPlane(direction, view);
-        if (axis.sqrMagnitude < .0001f) axis = cam.transform.right;
-        transform.SetPositionAndRotation(point - view * .025f,
-            Quaternion.LookRotation(view, Vector3.Cross(view, axis).normalized));
+        var view = (point-cam.transform.position).normalized;
+        settings ??= defaults;
+        bool third = step == AttackStep.Third;
+        if (third && !thirdHitMaterial) thirdHitMaterial = new Material(flashMaterial) { renderQueue = 4003 };
+        flash.sharedMaterial = third ? thirdHitMaterial : flashMaterial;
+        flash.sortingOrder = third ? 32002 : 8;
+        float reach = body ? body.bounds.size.magnitude + .1f : 0f;
+        if (body && body.Raycast(new Ray(point-view*reach,view),out var hit,2f*reach)) point = hit.point;
+        transform.SetPositionAndRotation(point-view*.025f,cam.transform.rotation * Quaternion.Euler(0,0,18));
         float scale = transform.parent.TransformVector(transform.localRotation * Vector3.right).magnitude;
-        transform.localScale = new Vector3(1.4f, 1.2f, 1f) / Mathf.Max(.001f, scale);
-        drawSeconds = drawDuration;
-        fullScale = transform.localScale;
-        streak.sharedMaterial = normalMaterial;
-        if (drawSeconds > 0f)
-        {
-            if (!overlayMaterial)
-                overlayMaterial = new Material(Resources.Load<Shader>("SlashOverlay"));
-            streak.sharedMaterial = overlayMaterial;
-
-            DrawStroke(0f);
-        }
+        initialScale = Vector3.one * settings.sizeMultiplier * ((step == AttackStep.First ? .38f : step == AttackStep.Second ? .56f : .78f) / Mathf.Max(.001f,scale));
+        transform.localScale = initialScale;
         started = Time.unscaledTime;
-        streak.color = Color.white;
-        streak.enabled = enabled = true;
-    }
-
-    private void DrawStroke(float t)
-    {
-        float extension = Mathf.Lerp(.025f, 1f, 1f - Mathf.Pow(1f - t, 3f));
-        transform.localScale = new Vector3(fullScale.x * extension, fullScale.y, fullScale.z);
-    }
-
-    public void StopSecondHit()
-    {
-        if (drawSeconds > 0f) streak.enabled = enabled = false;
+        properties ??= new MaterialPropertyBlock();
+        flash.GetPropertyBlock(properties);
+        properties.SetFloat("_CoreHDR", settings.coreHDR);
+        properties.SetFloat("_Rays", settings.rays);
+        properties.SetFloat("_SecondHit", step == AttackStep.Second ? 1f : 0f);
+        properties.SetFloat("_Variation", settings.rayLengthVariation);
+        properties.SetFloat("_GlowSize", settings.glowSize);
+        properties.SetColor("_GlowColor", settings.glowColor);
+        properties.SetFloat("_Sparks", settings.sparks);
+        flash.SetPropertyBlock(properties);
+        flash.color = Color.white;
+        flash.enabled = enabled = true;
     }
 
     private void Update()
     {
-        float t = Mathf.Clamp01((Time.unscaledTime - started) / (drawSeconds > 0f ? drawSeconds : Duration));
-        if (drawSeconds > 0f) DrawStroke(t);
-        float fade = drawSeconds > 0f ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.8f, 1f, t)) : t * t;
-        streak.color = new Color(1f, 1f, 1f, 1f - fade);
-        if (t >= 1f) streak.enabled = enabled = false;
+        float t = Mathf.Clamp01((Time.unscaledTime-started)/Duration);
+        transform.localScale = initialScale * Mathf.Lerp(1f,.55f,t);
+        flash.color = new Color(1,1,1,1-t*t);
+        if (t >= 1f) flash.enabled = enabled = false;
     }
 }

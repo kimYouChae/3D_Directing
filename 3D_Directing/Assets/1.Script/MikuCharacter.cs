@@ -52,8 +52,21 @@ public class MikuCharacter : MonoBehaviour
     {
         CurrentHp = maxHp;
         animator = GetComponent<Animator>();
+        animator.applyRootMotion = true;
         afterImageRenderers = GetComponentsInChildren<SkinnedMeshRenderer>(true);
         originalForceOff = new bool[afterImageRenderers.Length];
+    }
+
+    private static readonly int ThirdAttackStateId = Animator.StringToHash("Base Layer.Attack_3");
+
+    private void OnAnimatorMove()
+    {
+        // Translation remains owned by the character controller.
+        var current = animator.GetCurrentAnimatorStateInfo(0);
+        bool third = current.fullPathHash == ThirdAttackStateId;
+        if (animator.IsInTransition(0))
+            third |= animator.GetNextAnimatorStateInfo(0).fullPathHash == ThirdAttackStateId;
+        if (third) transform.rotation *= animator.deltaRotation;
     }
 
     private void SetBlinkHidden(bool hidden)
@@ -135,6 +148,20 @@ public class MikuCharacter : MonoBehaviour
     private bool jumpInput;
     private bool sprintInput;
     public bool IsInRoom { get; set; }
+
+    private CinemachineThirdPersonFollow zoomFollow;
+    private float preZoomDistance;
+
+    public void SetThirdHitZoom(float weight)
+    {
+        if (!zoomFollow)
+        {
+            if (weight <= 0f || !defaultCam || !defaultCam.TryGetComponent(out zoomFollow)) return;
+            preZoomDistance = zoomFollow.CameraDistance;
+        }
+        zoomFollow.CameraDistance = preZoomDistance * (1f - .12f * Mathf.Clamp01(weight));
+        if (weight <= 0f) zoomFollow = null;
+    }
     #endregion
 
     #region Dash
@@ -408,13 +435,32 @@ public class MikuCharacter : MonoBehaviour
     }
 
     // 공격 시작 시 맞은 적 목록 초기화
+
+
+    public void UpdateThirdArc(float progress)
+    {
+        var enemy = targetTransform ? targetTransform.GetComponentInParent<Enemy>() : null;
+        Vector3 end = enemy ? enemy.BodyPosition : transform.position + transform.forward + Vector3.up * .85f;
+        hitFeedback.UpdateThirdArc(progress, end);
+    }
+
+    private SpinBladeAfterimage spinAfterimage;
+
+    public void ReleaseThirdArc()
+    {
+        hitFeedback.ReleaseThirdArc();
+        if (spinAfterimage) spinAfterimage.End();
+    }
+
     public void BeginAttackStep(AttackStep step)
     {
         PlanAttackStep(step);
+        hitFeedback.BeginSwing();
         if (step == AttackStep.Third)
         {
-            foreach (var enemy in hitEnemies)
-                if (enemy) enemy.StopSecondHitSlash();
+            hitFeedback.BeginThirdArc();
+            if (!spinAfterimage) spinAfterimage = SpinBladeAfterimage.Create(weapon, hitFeedback);
+            spinAfterimage.Begin();
         }
         hitEnemies.Clear();
     }
@@ -425,9 +471,11 @@ public class MikuCharacter : MonoBehaviour
     public void CheckHit(AttackStep step, MikuBasicCombo.Hit settings)
     {
         // 판정 중인 프레임 = 휘두르는 중 (무기 궤적용)
-        hitFeedback.MarkSwing();
+
 
         weapon.GetCapsule(out Vector3 p1, out Vector3 p2);
+        hitFeedback.DrawSwing(step, p2, weapon.SwingDirection(1f));
+
 
         // 캡슐(point1,2와 반지름)만큼 충돌 검사
         Collider[] hits = Physics.OverlapCapsule(p1, p2, weapon.Radius, enemyLayer);
@@ -452,9 +500,7 @@ public class MikuCharacter : MonoBehaviour
                 // The opening cut reads from lower left to upper right in the combat view.
                 swing = (camera.transform.right + camera.transform.up).normalized;
             }
-            enemy.TakeDamage(normalAttackDamage, p1 + blade * alongBlade, swing, hitFeedback, settings.recoil,
-                step == AttackStep.Second && !IsPerfectDodge && !FinalBlowClock.Active ? settings.hitStopSeconds : 0f,
-                step == AttackStep.Third && settings.hitStopSeconds > 0f && !IsPerfectDodge && !FinalBlowClock.Active);
+            enemy.TakeDamage(normalAttackDamage, p1 + blade * alongBlade, swing, hitFeedback, settings.recoil, step);
             newHits.Add(enemy);
         }
 
