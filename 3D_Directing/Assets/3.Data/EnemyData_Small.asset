@@ -12,16 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2cb2a3abda254d642adde10296ba7b57, type: 3}
   m_Name: EnemyData_Small
   m_EditorClassIdentifier: 
-  maxHp: 30
+  maxHp: 500
   moveSpeed: 1
   attackCooldown: 15
   attackRange: 1
   chaseMargin: 0.3
+  armorStart: 0.35
+  armorEnd: 0.65
+  attackHitTime: 0.5
+  attackDamage: 10
   armorHitSparks:
     prefab: {fileID: 496913248247719083, guid: c483142edbf33dc4d9014c13724a0175, type: 3}
     offset: {x: 0, y: 0, z: 0}
     rotation: {x: 0, y: 0, z: 0}
     scale: 0.54
     lifeTime: 0.32
-  armorStart: 0.35
-  armorEnd: 0.65
