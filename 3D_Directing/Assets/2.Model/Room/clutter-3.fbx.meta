@@ -3,7 +3,147 @@ guid: 443edf47d7e9c2b4b825300ca830ce52
 ModelImporter:
   serializedVersion: 24000
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bottle _ cornflower cap
+    second: {fileID: -3146564784798158332, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bottle _ pale periwinkle band
+    second: {fileID: -5360560944059780284, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Chopsticks _ birch
+    second: {fileID: 6504409225877178231, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Delivery _ ivory fiber
+    second: {fileID: 6365932790563138533, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Delivery _ white plastic
+    second: {fileID: -4508005001108016054, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drink _ frosted lid
+    second: {fileID: -1496076709841334942, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drink _ milk tea
+    second: {fileID: 5275623317149278056, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Drink _ milky takeaway cup
+    second: {fileID: -2742932009638567749, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Heather yarn
+    second: {fileID: -8986835645834161113, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Ivory knit
+    second: {fileID: -2945457447371441381, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Laundry _ blue gray cotton
+    second: {fileID: -649500398194027109, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Laundry _ mauve bindings
+    second: {fileID: 853824022155109053, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Laundry _ peach jersey
+    second: {fileID: 9032223840110258785, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Laundry basket _ cream shell
+    second: {fileID: -7016071095902938612, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lilac check
+    second: {fileID: -6073649546694101002, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Napkin _ soft ivory
+    second: {fileID: 2100000, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Noodles _ apricot label
+    second: {fileID: 204868412370573969, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Noodles _ coral
+    second: {fileID: 1713547624125340694, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Noodles _ leftover broth
+    second: {fileID: -5226026735370657074, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Noodles _ scallion
+    second: {fileID: 6397937283794649203, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Noodles _ wheat
+    second: {fileID: 5275226651591302065, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PET _ pale blue clear plastic
+    second: {fileID: 5811322085122883082, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Sleep sock _ cream chenille
+    second: {fileID: -6901947035637546817, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Snack _ golden chips
+    second: {fileID: -8670513576112103679, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Snack _ silver lining
+    second: {fileID: -1743674250701683424, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Soda _ grape
+    second: {fileID: 7003484367161623115, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vanilla print
+    second: {fileID: 7286329823903155200, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Violet cloth
+    second: {fileID: 1499817722376935049, guid: 055f56ebb17ead248976e2de6d5afa0a, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

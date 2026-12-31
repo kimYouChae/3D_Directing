@@ -3,7 +3,152 @@ guid: ddbe5d8fad8d74e4aa17ae4b45bdcaf3
 ModelImporter:
   serializedVersion: 24000
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Blush piping
+    second: {fileID: 5280189732270096917, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Can _ aluminum
+    second: {fileID: 3889054968768524706, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Can _ empty interior
+    second: {fileID: 7874434623748149705, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Can _ soda residue
+    second: {fileID: -2804980020451683479, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Charger satin
+    second: {fileID: 2657768897531854874, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crushed soda _ peach enamel
+    second: {fileID: 5779400038758850610, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Crushed soda _ teal enamel
+    second: {fileID: 2402579656363049587, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Dark plum
+    second: {fileID: 490436008164942714, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Dusty rose cover
+    second: {fileID: 2074542229023460353, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Heather yarn
+    second: {fileID: 3608162899220523544, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Lilac check
+    second: {fileID: -2078374782654982116, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Notebook _ graphite
+    second: {fileID: -2463091120465381420, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Notebook _ green exercise book cover
+    second: {fileID: 1002459169020532566, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Notebook _ lavender spiral cover
+    second: {fileID: -1178529207138342392, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Notebook _ marked pocket journal cover
+    second: {fileID: -8324368172851994426, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Notebook _ open ruled spread cover
+    second: {fileID: 5627019313584284025, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Notebook _ periwinkle tabs
+    second: {fileID: 2906723921550300920, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Notebook _ rose spiral cover
+    second: {fileID: 2495759007265614993, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Notebook ruling
+    second: {fileID: -2540176356875558408, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Pearl cable
+    second: {fileID: 2100000, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Sleep sock _ cream chenille
+    second: {fileID: 1189181864001221994, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Sleep sock _ lavender chenille
+    second: {fileID: -8537254274786715655, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Sleep sock _ pale lilac rib
+    second: {fileID: 1703014678759767206, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Soda _ blueberry
+    second: {fileID: -4809971509849375827, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Soda _ grape
+    second: {fileID: 2242863970733517334, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Vanilla print
+    second: {fileID: 4525655251999616533, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Violet cloth
+    second: {fileID: -1352380381193556044, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Workbook _ apricot
+    second: {fileID: 7802302400882381988, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Writing paper
+    second: {fileID: 5529065191420241319, guid: 542fd6baadd63c143b49808e66e362b7, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

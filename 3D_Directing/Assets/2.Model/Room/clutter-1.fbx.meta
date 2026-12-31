@@ -3,7 +3,57 @@ guid: a5b32c5572b2d4e49a299292a3a49044
 ModelImporter:
   serializedVersion: 24000
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Biscuit illustration
+    second: {fileID: 4646506192369231737, guid: 84dc86ccfee5dc7488484dc716e781d8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Chocolate print
+    second: {fileID: -1562308709990535220, guid: 84dc86ccfee5dc7488484dc716e781d8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hoodie _ heather gray lilac
+    second: {fileID: 2100000, guid: 84dc86ccfee5dc7488484dc716e781d8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hoodie _ hood lining
+    second: {fileID: -3954042700774656650, guid: 84dc86ccfee5dc7488484dc716e781d8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Hoodie _ rib knit
+    second: {fileID: 4035898016569644519, guid: 84dc86ccfee5dc7488484dc716e781d8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Paper _ blue gray ruling
+    second: {fileID: -346248187925738934, guid: 84dc86ccfee5dc7488484dc716e781d8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Paper _ warm white
+    second: {fileID: 5696853422995766714, guid: 84dc86ccfee5dc7488484dc716e781d8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Snack pouch _ crimp
+    second: {fileID: -1994730570028580505, guid: 84dc86ccfee5dc7488484dc716e781d8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Snack pouch _ violet foil
+    second: {fileID: 1887290579045109627, guid: 84dc86ccfee5dc7488484dc716e781d8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Wrapper _ vanilla ink
+    second: {fileID: 4380823625548069971, guid: 84dc86ccfee5dc7488484dc716e781d8, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -147,7 +147,34 @@ public class MikuCharacter : MonoBehaviour
     private Vector2 lookInput;
     private bool jumpInput;
     private bool sprintInput;
-    public bool IsInRoom { get; set; }
+    private bool isInRoom;
+    private Vector3 fieldShoulderOffset;
+    private float fieldArmLength;
+    private float fieldCameraRadius;
+
+    public bool IsInRoom
+    {
+        get => isInRoom;
+        set
+        {
+            if (isInRoom == value) return;
+            isInRoom = value;
+            if (!defaultCam || !defaultCam.TryGetComponent(out CinemachineThirdPersonFollow follow)) return;
+
+            SetThirdHitZoom(0f);
+            if (value)
+            {
+                fieldShoulderOffset = follow.ShoulderOffset;
+                fieldArmLength = follow.VerticalArmLength;
+                fieldCameraRadius = follow.AvoidObstacles.CameraRadius;
+            }
+
+            // Keep the indoor collision probe near head height and close to the torso.
+            follow.ShoulderOffset = value ? new Vector3(.12f, 0f, 0f) : fieldShoulderOffset;
+            follow.VerticalArmLength = value ? fieldArmLength + fieldShoulderOffset.y : fieldArmLength;
+            follow.AvoidObstacles.CameraRadius = value ? .07f : fieldCameraRadius;
+        }
+    }
 
     private CinemachineThirdPersonFollow zoomFollow;
     private float preZoomDistance;
